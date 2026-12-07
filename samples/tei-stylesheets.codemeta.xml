@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="../schemas/codemeta-4.0/codemeta.rnc" type="application/relax-ng-compact-syntax"?>
+<?xml-model href="../schemas/codemeta-4.0/codemeta.sch" type="application/xml" schematypens="http://purl.oclc.org/dsdl/schematron"?>
+<!-- Notice CodeMeta 4.0 en XML ; conversion en codemeta.json : schemas/codemeta-4.0/codemeta2json.xsl -->
+<SoftwareSourceCode xmlns="urn:markup-registry:codemeta:4.0" type="SoftwareApplication">
+  <name>TEI XSLT Stylesheets</name>
+  <description>A family of XSLT 3.0 stylesheets to transform TEI XML documents to various formats, including XHTML, LaTeX, XSL Formatting Objects, ePub, plain text, RDF, JSON; and to/from Word OOXML (docx) and OpenOffice (odt).</description>
+  <url>https://github.com/TEIC/Stylesheets</url>
+  <author>
+    <Organization id="https://tei-c.org/">
+      <name>TEI Consortium</name>
+      <url>https://tei-c.org/</url>
+    </Organization>
+    
+  </author>
+  <copyrightHolder>
+    <Organization id="https://tei-c.org/"/>
+  </copyrightHolder>
+  <version>7.61.0</version>
+  <datePublished>2026-07-28</datePublished>
+  <developmentStatus>active</developmentStatus>
+  <keywords>TEI</keywords>
+  <keywords>XSLT</keywords>
+  <keywords>ODD</keywords>
+  <keywords>document conversion</keywords>
+  <programmingLanguage>
+    <ComputerLanguage>
+      <name>XSLT</name>
+      <version>3.0</version>
+      <url>https://www.w3.org/TR/xslt-30/</url>
+    </ComputerLanguage>
+  </programmingLanguage>
+  <license>https://spdx.org/licenses/BSD-2-Clause</license>
+  <license>https://spdx.org/licenses/CC-BY-SA-3.0</license>
+  <codeRepository>https://github.com/TEIC/Stylesheets</codeRepository>
+  <issueTracker>https://github.com/TEIC/Stylesheets/issues</issueTracker>
+  <continuousIntegration>https://github.com/TEIC/Stylesheets/actions</continuousIntegration>
+  <readme>https://github.com/TEIC/Stylesheets/blob/dev/README.md</readme>
+  <downloadUrl>https://github.com/TEIC/Stylesheets/releases/download/v7.61.0/tei-xsl-7.61.0.zip</downloadUrl>
+  <softwareRequirements>
+    <SoftwareApplication>
+      <name>Apache Ant</name>
+      <version>1.9</version>
+    </SoftwareApplication>
+  </softwareRequirements>
+</SoftwareSourceCode>

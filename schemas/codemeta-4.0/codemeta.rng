@@ -1,0 +1,836 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CodeMeta 4.0 en XML — schéma RELAX NG (syntaxe compacte, source de codemeta.rng)
+  
+  Référence : contexte JSON-LD https://w3id.org/codemeta/4.0 (codemeta.jsonld, tag 4.0).
+    - Seules les propriétés définies dans ce contexte sont acceptées : un terme absent
+      du contexte serait perdu lors de l'expansion JSON-LD.
+    - Les types de valeur suivent les « range » de codemeta_all.jsonld (termes codemeta:)
+      et de schema.org v30 (termes schema:).
+  
+  Principes de correspondance avec codemeta.json (voir codemeta2json.xsl) :
+    - un élément en camelCase = une propriété (même nom que la clé JSON) ;
+    - un élément en PascalCase = un nœud typé (valeur de « @type ») ; l'attribut type
+      ajoute des types (« @type » devient alors un tableau) ;
+    - l'attribut id = « @id » (IRI absolue) ;
+    - une propriété répétée = un tableau JSON ; l'ordre du document est conservé,
+      ce qui compte pour author et contributor (conteneurs @list).
+    - Les propriétés à valeur « @id » dans le contexte (license, readme…) n'acceptent
+      en texte qu'une IRI absolue.
+    - xml:lang = « @language » (étiquette BCP 47). Comme en XML, la langue s'hérite des
+      ancêtres et xml:lang="" l'annule. Elle ne s'applique qu'aux propriétés de texte en
+      langue naturelle (langLiteral) ; les identifiants, versions, codes, dates et IRI
+      n'en ont pas.
+-->
+<grammar ns="urn:markup-registry:codemeta:4.0" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+  <start>
+    <ref name="software"/>
+  </start>
+  <!--
+    - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    Types de données
+  -->
+  <define name="literal">
+    <data type="string">
+      <param name="pattern">[\s\S]*\S[\s\S]*</param>
+    </data>
+  </define>
+  <define name="iri">
+    <data type="anyURI">
+      <param name="pattern">[a-zA-Z][a-zA-Z0-9+.\-]*:\S+</param>
+    </data>
+  </define>
+  <define name="date">
+    <choice>
+      <data type="date"/>
+      <data type="gYearMonth"/>
+      <data type="gYear"/>
+    </choice>
+  </define>
+  <define name="dateOrDateTime">
+    <choice>
+      <ref name="date"/>
+      <data type="dateTime"/>
+    </choice>
+  </define>
+  <define name="email">
+    <data type="string">
+      <param name="pattern">[^@\s]+@[^@\s]+</param>
+    </data>
+  </define>
+  <define name="id">
+    <attribute name="id">
+      <ref name="iri"/>
+    </attribute>
+  </define>
+  <define name="lang">
+    <attribute name="xml:lang">
+      <choice>
+        <data type="language"/>
+        <value/>
+      </choice>
+    </attribute>
+  </define>
+  <!-- Texte en langue naturelle, qui peut porter une étiquette de langue -->
+  <define name="langLiteral">
+    <optional>
+      <ref name="lang"/>
+    </optional>
+    <ref name="literal"/>
+  </define>
+  <!--
+    Types supplémentaires d'un nœud, ajoutés à « @type » après le type porté par le nom
+    de l'élément : un type du contexte CodeMeta 4.0 ou une IRI (schema:Dataset…).
+  -->
+  <define name="contextType">
+    <choice>
+      <value>ContactPoint</value>
+      <value>DefinedTerm</value>
+      <value>Organization</value>
+      <value>Person</value>
+      <value>Review</value>
+      <value>Role</value>
+      <value>SoftwareApplication</value>
+      <value>SoftwareSourceCode</value>
+      <value>WebAPI</value>
+      <value>WebApplication</value>
+    </choice>
+  </define>
+  <define name="type">
+    <attribute name="type">
+      <list>
+        <oneOrMore>
+          <choice>
+            <ref name="contextType"/>
+            <ref name="iri"/>
+          </choice>
+        </oneOrMore>
+      </list>
+    </attribute>
+  </define>
+  <!-- Un nœud peut porter xml:lang pour le transmettre à ses descendants -->
+  <define name="nodeAttrs">
+    <optional>
+      <ref name="id"/>
+    </optional>
+    <optional>
+      <ref name="type"/>
+    </optional>
+    <optional>
+      <ref name="lang"/>
+    </optional>
+  </define>
+  <!--
+    - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    Nœuds typés
+  -->
+  <define name="software">
+    <choice>
+      <ref name="softwareSourceCode"/>
+      <ref name="softwareApplication"/>
+      <ref name="webApplication"/>
+    </choice>
+  </define>
+  <define name="softwareSourceCode">
+    <element name="SoftwareSourceCode">
+      <ref name="nodeAttrs"/>
+      <ref name="softwareProps"/>
+    </element>
+  </define>
+  <define name="softwareApplication">
+    <element name="SoftwareApplication">
+      <ref name="nodeAttrs"/>
+      <ref name="softwareProps"/>
+    </element>
+  </define>
+  <define name="webApplication">
+    <element name="WebApplication">
+      <ref name="nodeAttrs"/>
+      <ref name="softwareProps"/>
+    </element>
+  </define>
+  <define name="person">
+    <element name="Person">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <ref name="thingProps"/>
+        <zeroOrMore>
+          <element name="givenName">
+            <ref name="langLiteral"/>
+          </element>
+        </zeroOrMore>
+        <zeroOrMore>
+          <element name="familyName">
+            <ref name="langLiteral"/>
+          </element>
+        </zeroOrMore>
+        <zeroOrMore>
+          <element name="email">
+            <ref name="email"/>
+          </element>
+        </zeroOrMore>
+        <zeroOrMore>
+          <element name="affiliation">
+            <ref name="organization"/>
+          </element>
+        </zeroOrMore>
+        <zeroOrMore>
+          <ref name="address"/>
+        </zeroOrMore>
+        <zeroOrMore>
+          <ref name="contactPoint"/>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+  <define name="organization">
+    <element name="Organization">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <ref name="thingProps"/>
+        <zeroOrMore>
+          <element name="email">
+            <ref name="email"/>
+          </element>
+        </zeroOrMore>
+        <zeroOrMore>
+          <ref name="address"/>
+        </zeroOrMore>
+        <zeroOrMore>
+          <ref name="contactPoint"/>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+  <define name="agent">
+    <choice>
+      <ref name="person"/>
+      <ref name="organization"/>
+    </choice>
+  </define>
+  <!--
+    Rôle qualifiant un auteur, contributeur ou mainteneur : la propriété interne
+    (author, contributor ou maintainer) pointe vers l'IRI de la personne ou de
+    l'organisation, et doit être la même que la propriété englobante (Schematron).
+  -->
+  <define name="role">
+    <element name="Role">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <zeroOrMore>
+          <element name="roleName">
+            <choice>
+              <ref name="literal"/>
+              <ref name="iri"/>
+            </choice>
+          </element>
+        </zeroOrMore>
+        <optional>
+          <element name="startDate">
+            <ref name="dateOrDateTime"/>
+          </element>
+        </optional>
+        <optional>
+          <element name="endDate">
+            <ref name="dateOrDateTime"/>
+          </element>
+        </optional>
+        <choice>
+          <element name="author">
+            <ref name="iri"/>
+          </element>
+          <element name="contributor">
+            <ref name="iri"/>
+          </element>
+          <element name="maintainer">
+            <ref name="iri"/>
+          </element>
+        </choice>
+      </interleave>
+    </element>
+  </define>
+  <define name="contactPointNode">
+    <element name="ContactPoint">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <ref name="thingProps"/>
+        <zeroOrMore>
+          <element name="contactType">
+            <ref name="langLiteral"/>
+          </element>
+        </zeroOrMore>
+        <zeroOrMore>
+          <element name="email">
+            <ref name="email"/>
+          </element>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+  <define name="computerLanguage">
+    <element name="ComputerLanguage">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <ref name="thingProps"/>
+        <optional>
+          <element name="version">
+            <ref name="literal"/>
+          </element>
+        </optional>
+      </interleave>
+    </element>
+  </define>
+  <define name="grant">
+    <element name="Grant">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <ref name="thingProps"/>
+        <zeroOrMore>
+          <element name="funder">
+            <ref name="agent"/>
+          </element>
+        </zeroOrMore>
+        <zeroOrMore>
+          <element name="sponsor">
+            <ref name="agent"/>
+          </element>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+  <define name="definedTerm">
+    <element name="DefinedTerm">
+      <ref name="nodeAttrs"/>
+      <ref name="thingProps"/>
+    </element>
+  </define>
+  <define name="creativeWork">
+    <element name="CreativeWork">
+      <ref name="nodeAttrs"/>
+      <ref name="creativeWorkProps"/>
+    </element>
+  </define>
+  <define name="scholarlyArticle">
+    <element name="ScholarlyArticle">
+      <ref name="nodeAttrs"/>
+      <ref name="creativeWorkProps"/>
+    </element>
+  </define>
+  <define name="dataFeed">
+    <element name="DataFeed">
+      <ref name="nodeAttrs"/>
+      <ref name="creativeWorkProps"/>
+    </element>
+  </define>
+  <define name="review">
+    <element name="Review">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <ref name="thingProps"/>
+        <zeroOrMore>
+          <element name="author">
+            <ref name="agent"/>
+          </element>
+        </zeroOrMore>
+        <optional>
+          <element name="datePublished">
+            <ref name="date"/>
+          </element>
+        </optional>
+        <zeroOrMore>
+          <element name="reviewAspect">
+            <ref name="langLiteral"/>
+          </element>
+        </zeroOrMore>
+        <zeroOrMore>
+          <element name="reviewBody">
+            <ref name="langLiteral"/>
+          </element>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+  <!--
+    - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    Groupes de propriétés
+  -->
+  <!-- Propriétés de schema:Thing -->
+  <define name="thingProps">
+    <interleave>
+      <zeroOrMore>
+        <element name="name">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="alternateName">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="description">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="identifier">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="url">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="sameAs">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="relatedLink">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+    </interleave>
+  </define>
+  <define name="address">
+    <element name="address">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="contactPoint">
+    <element name="contactPoint">
+      <ref name="contactPointNode"/>
+    </element>
+  </define>
+  <define name="creativeWorkProps">
+    <interleave>
+      <ref name="thingProps"/>
+      <zeroOrMore>
+        <element name="author">
+          <ref name="agent"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="editor">
+          <ref name="person"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="publisher">
+          <ref name="agent"/>
+        </element>
+      </zeroOrMore>
+      <optional>
+        <element name="dateCreated">
+          <ref name="date"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="dateModified">
+          <ref name="date"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="datePublished">
+          <ref name="date"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="version">
+          <ref name="literal"/>
+        </element>
+      </optional>
+      <zeroOrMore>
+        <element name="license">
+          <choice>
+            <ref name="iri"/>
+            <ref name="creativeWork"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="encodingFormat">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="isPartOf">
+          <choice>
+            <ref name="iri"/>
+            <ref name="creativeWork"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+    </interleave>
+  </define>
+  <define name="softwareProps">
+    <interleave>
+      <ref name="thingProps"/>
+      <zeroOrMore>
+        <!-- Personnes et organisations -->
+        <element name="author">
+          <choice>
+            <ref name="agent"/>
+            <ref name="role"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="contributor">
+          <choice>
+            <ref name="agent"/>
+            <ref name="role"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="maintainer">
+          <choice>
+            <ref name="agent"/>
+            <ref name="role"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="editor">
+          <ref name="person"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="copyrightHolder">
+          <ref name="agent"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="producer">
+          <ref name="agent"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="provider">
+          <ref name="agent"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="publisher">
+          <ref name="agent"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="funder">
+          <ref name="agent"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="sponsor">
+          <ref name="agent"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="funding">
+          <ref name="grant"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="creditText">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <optional>
+        <!-- Dates -->
+        <element name="dateCreated">
+          <ref name="date"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="dateModified">
+          <ref name="date"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="datePublished">
+          <ref name="date"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="embargoEndDate">
+          <ref name="dateOrDateTime"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="copyrightYear">
+          <data type="integer"/>
+        </element>
+      </optional>
+      <optional>
+        <!-- Version et statut -->
+        <element name="version">
+          <ref name="literal"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="softwareVersion">
+          <ref name="literal"/>
+        </element>
+      </optional>
+      <zeroOrMore>
+        <element name="releaseNotes">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <optional>
+        <element name="developmentStatus">
+          <choice>
+            <ref name="literal"/>
+            <ref name="definedTerm"/>
+          </choice>
+        </element>
+      </optional>
+      <optional>
+        <element name="isAccessibleForFree">
+          <data type="boolean"/>
+        </element>
+      </optional>
+      <zeroOrMore>
+        <!-- Description -->
+        <element name="keywords">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="applicationCategory">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="applicationSubCategory">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="featureList">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="programmingLanguage">
+          <choice>
+            <ref name="literal"/>
+            <ref name="computerLanguage"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="encodingFormat">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="license">
+          <choice>
+            <ref name="iri"/>
+            <ref name="creativeWork"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <!-- Liens -->
+        <element name="codeRepository">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="issueTracker">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="continuousIntegration">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="readme">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="buildInstructions">
+          <choice>
+            <ref name="iri"/>
+            <ref name="creativeWork"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="documentation">
+          <choice>
+            <ref name="iri"/>
+            <ref name="creativeWork"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="softwareHelp">
+          <ref name="creativeWork"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="downloadUrl">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="installUrl">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="archivedAt">
+          <ref name="iri"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <!-- Citation -->
+        <element name="citation">
+          <choice>
+            <ref name="langLiteral"/>
+            <ref name="creativeWork"/>
+            <ref name="scholarlyArticle"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="citeAsID">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="citeWith">
+          <choice>
+            <ref name="creativeWork"/>
+            <ref name="scholarlyArticle"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="referencePublication">
+          <choice>
+            <ref name="iri"/>
+            <ref name="scholarlyArticle"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="review">
+          <choice>
+            <ref name="iri"/>
+            <ref name="review"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <!-- Environnement d'exécution -->
+        <element name="runtimePlatform">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="operatingSystem">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="processorRequirements">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="memoryRequirements">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="storageRequirements">
+          <ref name="literal"/>
+        </element>
+      </zeroOrMore>
+      <optional>
+        <element name="fileSize">
+          <ref name="literal"/>
+        </element>
+      </optional>
+      <zeroOrMore>
+        <element name="permissions">
+          <ref name="langLiteral"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="softwareRequirements">
+          <choice>
+            <ref name="literal"/>
+            <ref name="software"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="supportingData">
+          <ref name="dataFeed"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="targetProduct">
+          <choice>
+            <ref name="softwareApplication"/>
+            <ref name="webApplication"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <!-- Relations entre ressources -->
+        <element name="hasSourceCode">
+          <choice>
+            <ref name="iri"/>
+            <ref name="softwareSourceCode"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="isSourceCodeOf">
+          <choice>
+            <ref name="iri"/>
+            <ref name="softwareApplication"/>
+            <ref name="webApplication"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="relatedSoftware">
+          <choice>
+            <ref name="iri"/>
+            <ref name="software"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="hasPart">
+          <choice>
+            <ref name="creativeWork"/>
+            <ref name="software"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="isPartOf">
+          <choice>
+            <ref name="iri"/>
+            <ref name="creativeWork"/>
+            <ref name="software"/>
+          </choice>
+        </element>
+      </zeroOrMore>
+    </interleave>
+  </define>
+</grammar>

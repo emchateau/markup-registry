@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns="http://www.w3.org/ns/adms/AggregateComponents" xmlns:cva="http://www.w3.org/ns/adms/AggregateComponents" xmlns:cvb="http://www.w3.org/ns/adms/BasicComponents" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.w3.org/ns/adms/AggregateComponents" elementFormDefault="qualified" attributeFormDefault="unqualified" version="1">
+	<xsd:import namespace="http://www.w3.org/ns/adms/BasicComponents" schemaLocation="CoreVocs-BasicComponents-v1.01.xsd"/>
+	<xsd:import namespace="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" schemaLocation="../common/UBL-CommonAggregateComponents-2.0.xsd"/>
+	<xsd:import namespace="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" schemaLocation="../common/UBL-CommonBasicComponents-2.0.xsd"/>
+	<xsd:element name="AssetItem" type="AssetItemType"/>
+	<xsd:element name="AssetReference" type="AssetReferenceType"/>
+	<xsd:element name="AssetStatus" type="AssetStatusType"/>
+	<xsd:element name="AssetType" type="AssetTypeType"/>
+	<xsd:element name="CurrentVersionAssetReference" type="AssetReferenceType"/>
+	<xsd:element name="Distribution" type="DistributionType"/>
+	<xsd:element name="DistributionReference" type="DistributionReferenceType"/>
+	<xsd:element name="Documentation" type="DocumentationType"/>
+	<xsd:element name="FileFormat" type="FileFormatType"/>
+	<xsd:element name="GeographicCoverage" type="GeographicCoverageType"/>
+	<xsd:element name="HomepageDocumentation" type="DocumentationType"/>
+	<xsd:element name="IncludedAssetReference" type="AssetReferenceType"/>
+	<xsd:element name="InteroperabilityLevel" type="InteroperabilityLevelType"/>
+	<xsd:element name="Licence" type="LicenceType"/>
+	<xsd:element name="MainDocumentation" type="DocumentationType"/>
+	<xsd:element name="MetadataLanguage" type="cac:LanguageType"/>
+	<xsd:element name="MetadataPublisher" type="PublisherType"/>
+	<xsd:element name="NextVersionAssetReference" type="AssetReferenceType"/>
+	<xsd:element name="PreviousVersionAssetReference" type="AssetReferenceType"/>
+	<xsd:element name="Publisher" type="PublisherType"/>
+	<xsd:element name="RelatedAssetReference" type="AssetReferenceType"/>
+	<xsd:element name="RelatedDocumentation" type="DocumentationType"/>
+	<xsd:element name="RelatedpageDocumentation" type="DocumentationType"/>
+	<xsd:element name="Repository" type="RepositoryType"/>
+	<xsd:element name="RepositoryReference" type="RepositoryReferenceType"/>
+	<xsd:element name="RepresentationTechnique" type="RepresentationTechniqueType"/>
+	<xsd:element name="SampleAssetReference" type="AssetReferenceType"/>
+	<xsd:element name="SemanticAsset" type="SemanticAssetType"/>
+	<xsd:element name="Theme" type="ThemeType"/>
+	<xsd:element name="ThemeTaxonomy" type="ThemeTaxonomyType"/>
+	<xsd:element name="TimePeriod" type="TimePeriodType"/>
+	<xsd:element name="TranslatedAssetReference" type="AssetReferenceType"/>
+	<xsd:complexType name="AssetItemType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cvb:Label" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Description" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AssetReferenceType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AssetStatusType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI" minOccurs="0"/>
+			<xsd:element ref="cvb:TypeCode"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AssetTypeType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI" minOccurs="0"/>
+			<xsd:element ref="cvb:TypeCode"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="DistributionType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cvb:AccessUrl" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Name" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cvb:CreationDate" minOccurs="0"/>
+			<xsd:element ref="cvb:LastModificationDate" minOccurs="0"/>
+			<xsd:element ref="cbc:Description" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="Licence" maxOccurs="unbounded"/>
+			<xsd:element ref="FileFormat"/>
+			<xsd:element ref="Publisher" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="AssetStatus"/>
+			<xsd:element ref="RepresentationTechnique" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="AssetReference" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="DistributionReferenceType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="DocumentationType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cbc:Title" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FileFormatType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI" minOccurs="0"/>
+			<xsd:element ref="cvb:TypeCode"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="GeographicCoverageType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cvb:Label" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Description" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="InteroperabilityLevelType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI" minOccurs="0"/>
+			<xsd:element ref="cvb:TypeCode"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="LicenceType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cvb:TypeCode" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Name" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Description" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PublisherType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cvb:TypeCode" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Name" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RepositoryType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cvb:AccessUrl" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Name" maxOccurs="unbounded"/>
+			<xsd:element ref="cvb:CreationDate" minOccurs="0"/>
+			<xsd:element ref="cvb:LastModificationDate"/>
+			<xsd:element ref="cbc:Description" maxOccurs="unbounded"/>
+			<xsd:element ref="GeographicCoverage" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="ThemeTaxonomy" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="Publisher" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cvb:SupportedSchema" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="AssetReference" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RepositoryReferenceType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RepresentationTechniqueType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI" minOccurs="0"/>
+			<xsd:element ref="cvb:TypeCode"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SemanticAssetType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cvb:IdentifierID" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Name" maxOccurs="unbounded"/>
+			<xsd:element ref="cvb:AlternativeName" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cvb:CreationDate" minOccurs="0"/>
+			<xsd:element ref="cvb:LastModificationDate"/>
+			<xsd:element ref="cvb:MetadataDate" minOccurs="0"/>
+			<xsd:element ref="cbc:Description" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:Keyword" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cvb:Version" minOccurs="0"/>
+			<xsd:element ref="cvb:VersionNotes" minOccurs="0"/>
+			<xsd:element ref="InteroperabilityLevel" minOccurs="0"/>
+			<xsd:element ref="AssetType" maxOccurs="unbounded"/>
+			<xsd:element ref="Theme" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="MainDocumentation" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="RelatedDocumentation" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="HomepageDocumentation" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="RelatedpageDocumentation" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="AssetItem" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="Publisher" maxOccurs="unbounded"/>
+			<xsd:element ref="MetadataPublisher" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="GeographicCoverage" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="TimePeriod" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cac:Language" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="MetadataLanguage" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="AssetStatus"/>
+			<xsd:element ref="RepositoryReference" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="DistributionReference" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="PreviousVersionAssetReference" minOccurs="0"/>
+			<xsd:element ref="CurrentVersionAssetReference" minOccurs="0"/>
+			<xsd:element ref="NextVersionAssetReference" minOccurs="0"/>
+			<xsd:element ref="RelatedAssetReference" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="TranslatedAssetReference" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="IncludedAssetReference" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="SampleAssetReference" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cac:Contact" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ThemeType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI" minOccurs="0"/>
+			<xsd:element ref="cvb:TypeCode"/>
+			<xsd:element ref="ThemeTaxonomy"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ThemeTaxonomyType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI"/>
+			<xsd:element ref="cvb:TypeCode" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TimePeriodType">
+		<xsd:sequence>
+			<xsd:element ref="cbc:URI" minOccurs="0"/>
+			<xsd:element ref="cbc:StartDate" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element ref="cbc:EndDate" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+</xsd:schema>

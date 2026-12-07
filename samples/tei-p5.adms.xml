@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Notice ADMS (Asset Description Metadata Schema) conforme à CoreVocs-ADMS-v1.01 -->
+<Adms xmlns="http://www.w3.org/ns/adms"
+      xmlns:cva="http://www.w3.org/ns/adms/AggregateComponents"
+      xmlns:cvb="http://www.w3.org/ns/adms/BasicComponents"
+      xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+      xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.w3.org/ns/adms ../schemas/ADMS_XML_Schema_v1.01/xsd/corevoc/CoreVocs-ADMS-v1.01.xsd">
+
+  <cva:SemanticAsset>
+    <cbc:URI>https://tei-c.org/guidelines/p5/</cbc:URI>
+    <cvb:IdentifierID>TEI P5</cvb:IdentifierID>
+    <cbc:Name languageID="en">TEI P5: Guidelines for Electronic Text Encoding and Interchange</cbc:Name>
+    <cvb:AlternativeName languageID="en">Text Encoding Initiative</cvb:AlternativeName>
+    <cvb:AlternativeName>TEI</cvb:AlternativeName>
+    <cvb:CreationDate>2007-11-01</cvb:CreationDate>
+    <cvb:LastModificationDate>2025-07-08</cvb:LastModificationDate>
+    <cvb:MetadataDate>2026-12-06</cvb:MetadataDate>
+    <cbc:Description languageID="en">The TEI Guidelines define an XML vocabulary and a modular schema framework for the encoding of texts in digital form, chiefly in the humanities, social sciences and linguistics.</cbc:Description>
+    <cbc:Description languageID="fr">Les recommandations de la TEI définissent un vocabulaire XML et un cadre modulaire de schémas pour l’encodage des textes sous forme numérique, principalement en sciences humaines et sociales et en linguistique.</cbc:Description>
+    <cbc:Keyword>XML</cbc:Keyword>
+    <cbc:Keyword>text encoding</cbc:Keyword>
+    <cbc:Keyword>descriptive markup</cbc:Keyword>
+    <cbc:Keyword>digital humanities</cbc:Keyword>
+    <cvb:Version>4.10.2</cvb:Version>
+    <cva:InteroperabilityLevel>
+      <cvb:TypeCode>Semantic</cvb:TypeCode>
+    </cva:InteroperabilityLevel>
+    <cva:AssetType>
+      <cvb:TypeCode>Schema</cvb:TypeCode>
+    </cva:AssetType>
+    <cva:MainDocumentation>
+      <cbc:URI>https://tei-c.org/release/doc/tei-p5-doc/en/html/</cbc:URI>
+      <cbc:Title languageID="en">TEI P5 Guidelines</cbc:Title>
+    </cva:MainDocumentation>
+    <cva:HomepageDocumentation>
+      <cbc:URI>https://tei-c.org/</cbc:URI>
+      <cbc:Title languageID="en">Text Encoding Initiative</cbc:Title>
+    </cva:HomepageDocumentation>
+    <cva:Publisher>
+      <cbc:URI>https://tei-c.org/</cbc:URI>
+      <cbc:Name>TEI Consortium</cbc:Name>
+    </cva:Publisher>
+    <cac:Language>
+      <cbc:ID>en</cbc:ID>
+    </cac:Language>
+    <cva:MetadataLanguage>
+      <cbc:ID>fr</cbc:ID>
+    </cva:MetadataLanguage>
+    <cva:AssetStatus>
+      <cvb:TypeCode>Completed</cvb:TypeCode>
+    </cva:AssetStatus>
+    <cva:DistributionReference>
+      <cbc:URI>https://github.com/TEIC/TEI/releases</cbc:URI>
+    </cva:DistributionReference>
+  </cva:SemanticAsset>
+
+  <cva:Distribution>
+    <cbc:URI>https://github.com/TEIC/TEI/releases</cbc:URI>
+    <cvb:AccessUrl>https://github.com/TEIC/TEI/releases</cvb:AccessUrl>
+    <cbc:Name languageID="en">TEI P5 release packages</cbc:Name>
+    <cva:Licence>
+      <cbc:URI>https://creativecommons.org/licenses/by/3.0/</cbc:URI>
+      <cvb:TypeCode>Attribution</cvb:TypeCode>
+      <cbc:Name>CC BY 3.0</cbc:Name>
+    </cva:Licence>
+    <cva:FileFormat>
+      <cvb:TypeCode>zip</cvb:TypeCode>
+    </cva:FileFormat>
+    <cva:AssetStatus>
+      <cvb:TypeCode>Completed</cvb:TypeCode>
+    </cva:AssetStatus>
+    <cva:RepresentationTechnique>
+      <cvb:TypeCode>RELAX NG</cvb:TypeCode>
+    </cva:RepresentationTechnique>
+    <cva:AssetReference>
+      <cbc:URI>https://tei-c.org/guidelines/p5/</cbc:URI>
+    </cva:AssetReference>
+  </cva:Distribution>
+</Adms>
