@@ -1,0 +1,1221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Markup registry — XML editing format
+  RELAX NG schema
+
+  One format describes every resource of the registry: markup languages,
+  specifications, schemas, software and applications. The export records
+  (codemeta.json for CodeMeta 4.0, RDF for ADMS 2 / DCAT-AP 3.0.1) are generated
+  by XSLT, so the elements use no target namespace.
+
+  Principles
+    - Three levels, as in ADMS: registry (adms:AssetRepository, dcat:Catalog),
+      resource (adms:Asset) and distribution (adms:AssetDistribution). A distribution
+      is nested in its resource: the hierarchy links them.
+    - lowerCamelCase names, taken from schema.org / CodeMeta when the term exists
+      (name, author, license…), otherwise from ADMS / DCAT (status, conformsTo, keyword…).
+    - The kind attribute gives the kind(s) of the resource. Software properties are
+      grouped in the software element, allowed only for the software kinds
+      (software, application, webApplication, webApi): editors propose them there only.
+    - A structured value is written in one of three ways:
+        agent           person or organization wrapper   <author><person>…</person></author>
+        resource        resource wrapper                 <softwareRequirements><resource kind="application">…
+        other value     properties directly inside       <license><name>…</name><url>…</url></license>
+                        the element
+      Where allowed, the element holds an IRI or a plain text instead.
+    - The id attribute gives the IRI of the node, on agents, resources and values
+      described in place (licence, publication, grant…): it is the identity of the node,
+      whereas url is a page about it. An empty agent or resource with an id refers to a
+      node described elsewhere.
+    - xml:lang is inherited (xml:lang="" cancels it) and applies to natural-language
+      text only.
+    - Elements may appear in any order; the order of repeated elements is kept
+      (author order).
+
+  Every element is documented (a:documentation) with its mapping, which editors show during
+  content completion:
+    CodeMeta: the term written in codemeta.json ("none" when the value is not exported);
+    DCAT:     the ADMS 2 / DCAT 3 / DCAT-AP term ("none" when the value is not exported).
+  The reference mapping, with match types, is docs/crosswalk-codemeta-adms.csv.
+
+  Layout: datatypes and common attributes; the three levels; the record metadata; agents;
+  structured values; then the properties, in alphabetical order. In a content model, the
+  properties with a cardinality constraint come first, then the repeatable ones, as a
+  single choice.
+-->
+<grammar ns="urn:markup-registry" xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+  <start>
+    <choice>
+      <ref name="registry"/>
+      <ref name="resource"/>
+    </choice>
+  </start>
+  <!--
+    Controlled vocabularies of ADMS 1.0 (admsAssetType, admsStatus…), generated from
+    vocabularies/ADMS-AP/purl.org/ADMS_SKOS_v1.00.rdf by xslt/skos2rng.xsl. A record holds
+    the skos:notation of the concept; the exports write its IRI.
+  -->
+  <include href="adms-vocabularies.rng"/>
+
+  <!-- Datatypes -->
+  <define name="literal">
+    <data type="string">
+      <param name="pattern">[\s\S]*\S[\s\S]*</param>
+    </data>
+  </define>
+  <define name="iri">
+    <data type="anyURI">
+      <param name="pattern">[a-zA-Z][a-zA-Z0-9+.\-]*:\S+</param>
+    </data>
+  </define>
+  <!-- A date, possibly reduced to a month or a year -->
+  <define name="partialDate">
+    <choice>
+      <data type="date"/>
+      <data type="gYearMonth"/>
+      <data type="gYear"/>
+    </choice>
+  </define>
+  <define name="dateOrDateTime">
+    <choice>
+      <ref name="partialDate"/>
+      <data type="dateTime"/>
+    </choice>
+  </define>
+  <define name="emailAddress">
+    <data type="string">
+      <param name="pattern">[^@\s]+@[^@\s]+</param>
+    </data>
+  </define>
+
+  <!-- Common attributes -->
+  <define name="id">
+    <a:documentation>IRI of the node. CodeMeta: @id. DCAT: subject IRI.</a:documentation>
+    <attribute name="id">
+      <ref name="iri"/>
+    </attribute>
+  </define>
+  <define name="lang">
+    <a:documentation>Language of the content (BCP 47), inherited by descendants. CodeMeta: @language. DCAT: language tag.</a:documentation>
+    <attribute name="xml:lang">
+      <choice>
+        <data type="language"/>
+        <value/>
+      </choice>
+    </attribute>
+  </define>
+  <!-- Attributes of a node: registry, resource, distribution, agent, value described in place -->
+  <define name="nodeAttrs">
+    <optional>
+      <ref name="id"/>
+    </optional>
+    <optional>
+      <ref name="lang"/>
+    </optional>
+  </define>
+  <!-- Natural-language text, which may carry a language tag -->
+  <define name="langLiteral">
+    <optional>
+      <ref name="lang"/>
+    </optional>
+    <ref name="literal"/>
+  </define>
+
+  <!-- The three levels -->
+  <define name="registry">
+    <a:documentation>Registry: catalogue of the resources. CodeMeta: none. DCAT: adms:AssetRepository, dcat:Catalog.</a:documentation>
+    <element name="registry">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <oneOrMore>
+          <ref name="name"/>
+        </oneOrMore>
+        <optional>
+          <ref name="dateCreated"/>
+        </optional>
+        <optional>
+          <ref name="dateModified"/>
+        </optional>
+        <zeroOrMore>
+          <choice>
+            <ref name="description"/>
+            <ref name="url"/>
+            <ref name="publisher"/>
+            <ref name="language"/>
+            <ref name="license"/>
+            <ref name="contactPoint"/>
+            <ref name="themeTaxonomy"/>
+            <ref name="supportedSchema"/>
+            <ref name="spatial"/>
+            <ref name="resource"/>
+          </choice>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+  <define name="resource">
+    <a:documentation>Resource described by the registry. CodeMeta: software node, typed by kind. DCAT: adms:Asset.</a:documentation>
+    <element name="resource">
+      <ref name="nodeAttrs"/>
+      <choice>
+        <group>
+          <attribute name="kind">
+            <a:documentation>Kinds of the resource, separated by spaces; the first one is the main kind. A software kind allows the software element. CodeMeta: @type. DCAT: none yet (dct:type once the registry vocabulary has IRIs).</a:documentation>
+            <list>
+              <zeroOrMore>
+                <ref name="anyKind"/>
+              </zeroOrMore>
+              <ref name="softwareKind"/>
+              <zeroOrMore>
+                <ref name="anyKind"/>
+              </zeroOrMore>
+            </list>
+          </attribute>
+          <interleave>
+            <ref name="resourceProps"/>
+            <optional>
+              <ref name="software"/>
+            </optional>
+          </interleave>
+        </group>
+        <group>
+          <attribute name="kind">
+            <a:documentation>Kinds of the resource, separated by spaces; the first one is the main kind. A software kind allows the software element. CodeMeta: @type. DCAT: none yet (dct:type once the registry vocabulary has IRIs).</a:documentation>
+            <list>
+              <oneOrMore>
+                <ref name="otherKind"/>
+              </oneOrMore>
+            </list>
+          </attribute>
+          <ref name="resourceProps"/>
+        </group>
+      </choice>
+    </element>
+  </define>
+  <define name="softwareKind">
+    <choice>
+      <value>software</value>
+      <a:documentation>Source code of a piece of software. CodeMeta: @type SoftwareSourceCode. DCAT: adms:Asset.</a:documentation>
+      <value>application</value>
+      <a:documentation>Executable application. CodeMeta: @type SoftwareApplication. DCAT: adms:Asset.</a:documentation>
+      <value>webApplication</value>
+      <a:documentation>Web application. CodeMeta: @type WebApplication. DCAT: adms:Asset.</a:documentation>
+      <value>webApi</value>
+      <a:documentation>Web API. CodeMeta: @type WebAPI. DCAT: dcat:DataService.</a:documentation>
+    </choice>
+  </define>
+  <define name="otherKind">
+    <choice>
+      <value>markupLanguage</value>
+      <a:documentation>Markup language as a whole (TEI, DocBook, DITA…). CodeMeta: none. DCAT: adms:Asset.</a:documentation>
+      <value>specification</value>
+      <a:documentation>Specification or standard (XSLT 3.0, ISO 8879…). CodeMeta: none. DCAT: adms:Asset.</a:documentation>
+    </choice>
+  </define>
+  <define name="anyKind">
+    <choice>
+      <ref name="softwareKind"/>
+      <ref name="otherKind"/>
+    </choice>
+  </define>
+  <!-- Resource properties, for every kind -->
+  <define name="resourceProps">
+    <interleave>
+      <oneOrMore>
+        <ref name="name"/>
+      </oneOrMore>
+      <optional>
+        <ref name="keywords"/>
+      </optional>
+      <optional>
+        <ref name="status"/>
+      </optional>
+      <optional>
+        <ref name="version"/>
+      </optional>
+      <optional>
+        <ref name="previousVersion"/>
+      </optional>
+      <optional>
+        <ref name="nextVersion"/>
+      </optional>
+      <optional>
+        <ref name="currentVersion"/>
+      </optional>
+      <optional>
+        <ref name="dateCreated"/>
+      </optional>
+      <optional>
+        <ref name="dateModified"/>
+      </optional>
+      <optional>
+        <ref name="datePublished"/>
+      </optional>
+      <optional>
+        <ref name="embargoEndDate"/>
+      </optional>
+      <optional>
+        <ref name="copyrightYear"/>
+      </optional>
+      <optional>
+        <ref name="isAccessibleForFree"/>
+      </optional>
+      <optional>
+        <ref name="record"/>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <!-- Identification -->
+          <ref name="assetType"/>
+          <ref name="alternateName"/>
+          <ref name="description"/>
+          <ref name="identifier"/>
+          <ref name="url"/>
+          <ref name="sameAs"/>
+          <ref name="relatedLink"/>
+          <ref name="theme"/>
+          <ref name="language"/>
+          <!-- Status and versions -->
+          <ref name="interoperabilityLevel"/>
+          <ref name="releaseNotes"/>
+          <!-- Agents -->
+          <ref name="author"/>
+          <ref name="contributor"/>
+          <ref name="maintainer"/>
+          <ref name="editor"/>
+          <ref name="publisher"/>
+          <ref name="copyrightHolder"/>
+          <ref name="producer"/>
+          <ref name="provider"/>
+          <ref name="funder"/>
+          <ref name="sponsor"/>
+          <ref name="funding"/>
+          <ref name="contactPoint"/>
+          <ref name="creditText"/>
+          <!-- Rights -->
+          <ref name="license"/>
+          <!-- Standards and documentation -->
+          <ref name="conformsTo"/>
+          <ref name="documentation"/>
+          <ref name="citation"/>
+          <ref name="referencePublication"/>
+          <ref name="review"/>
+          <ref name="archivedAt"/>
+          <!-- Relations -->
+          <ref name="hasPart"/>
+          <ref name="isPartOf"/>
+          <ref name="sample"/>
+          <ref name="translation"/>
+          <!-- Lower level -->
+          <ref name="distribution"/>
+        </choice>
+      </zeroOrMore>
+    </interleave>
+  </define>
+  <define name="software">
+    <a:documentation>Software properties (CodeMeta). Allowed only for the kinds software, application, webApplication and webApi. CodeMeta: merged into the software node. DCAT: merged into adms:Asset.</a:documentation>
+    <element name="software">
+      <interleave>
+        <optional>
+          <ref name="softwareVersion"/>
+        </optional>
+        <optional>
+          <ref name="developmentStatus"/>
+        </optional>
+        <zeroOrMore>
+          <choice>
+            <!-- Description -->
+            <ref name="applicationCategory"/>
+            <ref name="applicationSubCategory"/>
+            <ref name="featureList"/>
+            <ref name="programmingLanguage"/>
+            <!-- Runtime environment -->
+            <ref name="runtimePlatform"/>
+            <ref name="operatingSystem"/>
+            <ref name="processorRequirements"/>
+            <ref name="memoryRequirements"/>
+            <ref name="storageRequirements"/>
+            <ref name="permissions"/>
+            <ref name="softwareRequirements"/>
+            <ref name="supportingData"/>
+            <ref name="targetProduct"/>
+            <!-- Links -->
+            <ref name="codeRepository"/>
+            <ref name="issueTracker"/>
+            <ref name="continuousIntegration"/>
+            <ref name="readme"/>
+            <ref name="buildInstructions"/>
+            <ref name="softwareHelp"/>
+            <ref name="installUrl"/>
+            <!-- Citation -->
+            <ref name="citeAsID"/>
+            <ref name="citeWith"/>
+            <!-- Relations between software -->
+            <ref name="hasSourceCode"/>
+            <ref name="isSourceCodeOf"/>
+            <ref name="relatedSoftware"/>
+          </choice>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+  <define name="distribution">
+    <a:documentation>Distribution: a file or access point of the resource. CodeMeta: merged into the software node. DCAT: adms:AssetDistribution, dcat:Distribution.</a:documentation>
+    <element name="distribution">
+      <ref name="nodeAttrs"/>
+      <interleave>
+        <optional>
+          <ref name="encodingFormat"/>
+        </optional>
+        <optional>
+          <ref name="fileSize"/>
+        </optional>
+        <optional>
+          <ref name="status"/>
+        </optional>
+        <optional>
+          <ref name="datePublished"/>
+        </optional>
+        <optional>
+          <ref name="dateModified"/>
+        </optional>
+        <zeroOrMore>
+          <choice>
+            <ref name="name"/>
+            <ref name="description"/>
+            <ref name="accessUrl"/>
+            <ref name="downloadUrl"/>
+            <ref name="license"/>
+            <ref name="conformsTo"/>
+            <ref name="representationTechnique"/>
+            <ref name="language"/>
+            <ref name="documentation"/>
+          </choice>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+
+  <!-- Record metadata -->
+  <define name="record">
+    <a:documentation>Metadata about the record itself. CodeMeta: none. DCAT: dcat:CatalogRecord, linked to the resource by foaf:primaryTopic.</a:documentation>
+    <element name="record">
+      <optional>
+        <ref name="lang"/>
+      </optional>
+      <interleave>
+        <optional>
+          <ref name="recordUrl"/>
+        </optional>
+        <oneOrMore>
+          <ref name="change"/>
+        </oneOrMore>
+        <zeroOrMore>
+          <choice>
+            <ref name="recordProducer"/>
+            <ref name="recordLicense"/>
+            <ref name="language"/>
+          </choice>
+        </zeroOrMore>
+      </interleave>
+    </element>
+  </define>
+  <define name="recordUrl">
+    <a:documentation>Page where the record can be read online. CodeMeta: none. DCAT: foaf:page of the record.</a:documentation>
+    <element name="url">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="recordProducer">
+    <a:documentation>Producer of the record (who wrote the metadata). CodeMeta: none. DCAT: dct:creator of the record.</a:documentation>
+    <element name="producer">
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="recordLicense">
+    <a:documentation>Licence of the record: an IRI (SPDX preferred) or a described licence. CodeMeta: none. DCAT: dct:license of the record.</a:documentation>
+    <element name="license">
+      <ref name="work"/>
+    </element>
+  </define>
+  <define name="change">
+    <a:documentation>Change made to the record, in chronological order. CodeMeta: none. DCAT: the earliest date gives dct:issued (listing date), the latest dct:modified.</a:documentation>
+    <element name="change">
+      <attribute name="date">
+        <a:documentation>Date of the change. CodeMeta: none. DCAT: dct:issued or dct:modified (see change).</a:documentation>
+        <choice>
+          <data type="date"/>
+          <data type="dateTime"/>
+        </choice>
+      </attribute>
+      <optional>
+        <attribute name="type">
+          <a:documentation>Kind of change, as free text. CodeMeta: none. DCAT: none.</a:documentation>
+          <ref name="literal"/>
+        </attribute>
+      </optional>
+      <optional>
+        <ref name="person">
+          <a:documentation>Person who made the change. CodeMeta: none. DCAT: none.</a:documentation>
+        </ref>
+      </optional>
+    </element>
+  </define>
+
+  <!-- Agents -->
+  <define name="agent">
+    <choice>
+      <ref name="person"/>
+      <ref name="organization"/>
+    </choice>
+  </define>
+  <define name="person">
+    <a:documentation>Person. CodeMeta: @type Person. DCAT: foaf:Person.</a:documentation>
+    <element name="person">
+      <ref name="nodeAttrs"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="thingProp"/>
+          <ref name="givenName"/>
+          <ref name="familyName"/>
+          <ref name="email"/>
+          <ref name="affiliation"/>
+          <ref name="address"/>
+          <ref name="contactPoint"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="organization">
+    <a:documentation>Organization. CodeMeta: @type Organization. DCAT: foaf:Organization.</a:documentation>
+    <element name="organization">
+      <ref name="nodeAttrs"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="thingProp"/>
+          <ref name="email"/>
+          <ref name="address"/>
+          <ref name="contactPoint"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <!--
+    Qualified role of an author, contributor or maintainer.
+    CodeMeta: Role node. DCAT: prov:qualifiedAttribution with dcat:hadRole.
+  -->
+  <define name="roleAttrs">
+    <optional>
+      <attribute name="role">
+        <a:documentation>Role held, as free text (lead developer, editor of chapter 5…). CodeMeta: roleName (Role node). DCAT: dcat:hadRole.</a:documentation>
+        <ref name="literal"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="startDate">
+        <a:documentation>Start of the role. CodeMeta: startDate (Role node). DCAT: none.</a:documentation>
+        <ref name="dateOrDateTime"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="endDate">
+        <a:documentation>End of the role. CodeMeta: endDate (Role node). DCAT: none.</a:documentation>
+        <ref name="dateOrDateTime"/>
+      </attribute>
+    </optional>
+  </define>
+
+  <!-- Structured values, written directly inside the property element -->
+  <!-- A property common to every node (sdo:Thing) -->
+  <define name="thingProp">
+    <choice>
+      <ref name="name"/>
+      <ref name="alternateName"/>
+      <ref name="description"/>
+      <ref name="identifier"/>
+      <ref name="url"/>
+      <ref name="sameAs"/>
+      <ref name="relatedLink"/>
+    </choice>
+  </define>
+  <!--
+    Work: licence, documentation page, publication…
+    CodeMeta: CreativeWork node. DCAT: foaf:Document (dct:LicenseDocument for a licence).
+  -->
+  <define name="workProps">
+    <interleave>
+      <optional>
+        <ref name="datePublished"/>
+      </optional>
+      <optional>
+        <ref name="version"/>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="thingProp"/>
+          <ref name="author"/>
+          <ref name="publisher"/>
+        </choice>
+      </zeroOrMore>
+    </interleave>
+  </define>
+  <define name="work">
+    <choice>
+      <ref name="iri"/>
+      <group>
+        <ref name="nodeAttrs"/>
+        <ref name="workProps"/>
+      </group>
+    </choice>
+  </define>
+  <!-- Related resource: an IRI or a resource described in place -->
+  <define name="resourceRef">
+    <choice>
+      <ref name="iri"/>
+      <ref name="resource"/>
+    </choice>
+  </define>
+
+  <!-- Properties (in alphabetical order) -->
+  <define name="accessUrl">
+    <a:documentation>Access page, when the file cannot be downloaded directly. CodeMeta: none. DCAT: dcat:accessURL.</a:documentation>
+    <element name="accessUrl">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="address">
+    <a:documentation>Postal address, as a single text. CodeMeta: address. DCAT: none.</a:documentation>
+    <element name="address">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="affiliation">
+    <a:documentation>Organization the person works for or belongs to. CodeMeta: affiliation. DCAT: org:memberOf.</a:documentation>
+    <element name="affiliation">
+      <ref name="organization"/>
+    </element>
+  </define>
+  <define name="alternateName">
+    <a:documentation>Other name or acronym. CodeMeta: alternateName. DCAT: skos:altLabel.</a:documentation>
+    <element name="alternateName">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="applicationCategory">
+    <a:documentation>General type of software (XML editor, validator, converter…). CodeMeta: applicationCategory. DCAT: none (dcat:theme expects a concept IRI).</a:documentation>
+    <element name="applicationCategory">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="applicationSubCategory">
+    <a:documentation>More specific type of software, within the application category. CodeMeta: applicationSubCategory. DCAT: none (dcat:theme expects a concept IRI).</a:documentation>
+    <element name="applicationSubCategory">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="archivedAt">
+    <a:documentation>Permanent archived copy (Software Heritage, Zenodo…). CodeMeta: archivedAt. DCAT: dcat:accessURL of a distribution.</a:documentation>
+    <element name="archivedAt">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="assetType">
+    <a:documentation>Kind of semantic asset in ADMS terms (Schema, Ontology, CodeList…), independent of kind. CodeMeta: none. DCAT: dct:type.</a:documentation>
+    <element name="assetType">
+      <ref name="admsAssetType"/>
+    </element>
+  </define>
+  <define name="author">
+    <a:documentation>Agent who created the resource, in citation order. CodeMeta: author (ordered list). DCAT: dct:creator (unordered).</a:documentation>
+    <element name="author">
+      <ref name="roleAttrs"/>
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="buildInstructions">
+    <a:documentation>Page or file explaining how to build the software from source. CodeMeta: buildInstructions. DCAT: foaf:page.</a:documentation>
+    <element name="buildInstructions">
+      <ref name="work"/>
+    </element>
+  </define>
+  <define name="citeAsID">
+    <a:documentation>Identifier to cite (DOI…). CodeMeta: citeAsID. DCAT: dct:identifier.</a:documentation>
+    <element name="citeAsID">
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="citation">
+    <a:documentation>Publication or work the resource cites or refers to, as text or described. CodeMeta: citation. DCAT: dct:references (an IRI or a described reference; a text citation is not exported).</a:documentation>
+    <element name="citation">
+      <choice>
+        <ref name="langLiteral"/>
+        <group>
+          <ref name="nodeAttrs"/>
+          <ref name="workProps"/>
+        </group>
+      </choice>
+    </element>
+  </define>
+  <define name="citeWith">
+    <a:documentation>Publication to cite with the software. CodeMeta: citeWith. DCAT: dct:relation.</a:documentation>
+    <element name="citeWith">
+      <ref name="work"/>
+    </element>
+  </define>
+  <define name="codeRepository">
+    <a:documentation>Version control repository of the source code (Git…). CodeMeta: codeRepository. DCAT: dcat:accessURL of a distribution.</a:documentation>
+    <element name="codeRepository">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="conformsTo">
+    <a:documentation>Standard or specification the resource conforms to. CodeMeta: none. DCAT: dct:conformsTo.</a:documentation>
+    <element name="conformsTo">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="contactPoint">
+    <a:documentation>Where to send questions about the resource: email, form or page. CodeMeta: contactPoint (ContactPoint node). DCAT: dcat:contactPoint (vcard:Kind).</a:documentation>
+    <element name="contactPoint">
+      <ref name="nodeAttrs"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="name"/>
+          <ref name="email"/>
+          <ref name="url"/>
+          <ref name="contactType"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="contactType">
+    <a:documentation>Kind of contact (support, sales…). CodeMeta: contactType. DCAT: none.</a:documentation>
+    <element name="contactType">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="continuousIntegration">
+    <a:documentation>Service that builds and tests the code (GitHub Actions…). CodeMeta: continuousIntegration. DCAT: none.</a:documentation>
+    <element name="continuousIntegration">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="contributor">
+    <a:documentation>Agent who contributed without being an author; the order is kept. CodeMeta: contributor (ordered list). DCAT: dct:contributor.</a:documentation>
+    <element name="contributor">
+      <ref name="roleAttrs"/>
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="copyrightHolder">
+    <a:documentation>Agent who holds the copyright. CodeMeta: copyrightHolder. DCAT: dct:rightsHolder.</a:documentation>
+    <element name="copyrightHolder">
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="copyrightYear">
+    <a:documentation>Year in which the copyright was first asserted. CodeMeta: copyrightYear. DCAT: none.</a:documentation>
+    <element name="copyrightYear">
+      <data type="integer"/>
+    </element>
+  </define>
+  <define name="creditText">
+    <a:documentation>Text to use when crediting the resource (attribution line). CodeMeta: creditText. DCAT: dct:bibliographicCitation.</a:documentation>
+    <element name="creditText">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="currentVersion">
+    <a:documentation>IRI of the latest version of the resource. CodeMeta: none. DCAT: dcat:hasCurrentVersion, adms:last.</a:documentation>
+    <element name="currentVersion">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="dateCreated">
+    <a:documentation>Date the resource was created (first version, start of the work). CodeMeta: dateCreated. DCAT: dct:created.</a:documentation>
+    <element name="dateCreated">
+      <ref name="partialDate"/>
+    </element>
+  </define>
+  <define name="dateModified">
+    <a:documentation>Date of the latest change to the resource itself, not to the record. CodeMeta: dateModified. DCAT: dct:modified.</a:documentation>
+    <element name="dateModified">
+      <ref name="partialDate"/>
+    </element>
+  </define>
+  <define name="datePublished">
+    <a:documentation>Date the resource, or this version of it, was made public. CodeMeta: datePublished. DCAT: dct:issued.</a:documentation>
+    <element name="datePublished">
+      <ref name="partialDate"/>
+    </element>
+  </define>
+  <define name="description">
+    <a:documentation>Free-text account of the resource: purpose, scope, main features. CodeMeta: description. DCAT: dct:description.</a:documentation>
+    <element name="description">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="developmentStatus">
+    <a:documentation>Development status (repostatus.org vocabulary). CodeMeta: developmentStatus. DCAT: adms:status (mapped value).</a:documentation>
+    <element name="developmentStatus">
+      <choice>
+        <value>concept</value>
+        <value>wip</value>
+        <value>active</value>
+        <value>inactive</value>
+        <value>suspended</value>
+        <value>abandoned</value>
+        <value>unsupported</value>
+        <value>moved</value>
+        <ref name="iri"/>
+      </choice>
+    </element>
+  </define>
+  <define name="documentation">
+    <a:documentation>Manual, guidelines or reference documentation. CodeMeta: documentation. DCAT: foaf:page.</a:documentation>
+    <element name="documentation">
+      <ref name="work"/>
+    </element>
+  </define>
+  <define name="downloadUrl">
+    <a:documentation>Direct link to a file (archive, package, schema file). CodeMeta: downloadUrl. DCAT: dcat:downloadURL.</a:documentation>
+    <element name="downloadUrl">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="editor">
+    <a:documentation>Person who edited the resource (editor of a specification). CodeMeta: editor. DCAT: none (no editor role in the INSPIRE register of ISO 19115 roles).</a:documentation>
+    <element name="editor">
+      <ref name="person"/>
+    </element>
+  </define>
+  <define name="email">
+    <a:documentation>Email address. CodeMeta: email. DCAT: foaf:mbox on an agent, vcard:hasEmail on a contact point.</a:documentation>
+    <element name="email">
+      <ref name="emailAddress"/>
+    </element>
+  </define>
+  <define name="embargoEndDate">
+    <a:documentation>Date until which the resource is not available. CodeMeta: embargoEndDate. DCAT: dct:available.</a:documentation>
+    <element name="embargoEndDate">
+      <ref name="dateOrDateTime"/>
+    </element>
+  </define>
+  <define name="encodingFormat">
+    <a:documentation>Media type of the file (application/zip, application/xml…). CodeMeta: encodingFormat. DCAT: dcat:mediaType.</a:documentation>
+    <element name="encodingFormat">
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="familyName">
+    <a:documentation>Family name. CodeMeta: familyName. DCAT: foaf:familyName.</a:documentation>
+    <element name="familyName">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="featureList">
+    <a:documentation>One feature of the software, in a short phrase. CodeMeta: featureList. DCAT: none.</a:documentation>
+    <element name="featureList">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="fileSize">
+    <a:documentation>File size, in bytes. CodeMeta: fileSize. DCAT: dcat:byteSize.</a:documentation>
+    <element name="fileSize">
+      <data type="nonNegativeInteger"/>
+    </element>
+  </define>
+  <define name="funder">
+    <a:documentation>Agent that provides money for the resource. CodeMeta: funder. DCAT: none (no funder role in the INSPIRE register of ISO 19115 roles).</a:documentation>
+    <element name="funder">
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="funding">
+    <a:documentation>Grant that funded the resource: name, identifier, funder. CodeMeta: funding (Grant node). DCAT: none.</a:documentation>
+    <element name="funding">
+      <ref name="nodeAttrs"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="thingProp"/>
+          <ref name="funder"/>
+          <ref name="sponsor"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="givenName">
+    <a:documentation>Given name. CodeMeta: givenName. DCAT: foaf:givenName.</a:documentation>
+    <element name="givenName">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="hasPart">
+    <a:documentation>Component with a description of its own (module, part of a standard). CodeMeta: hasPart. DCAT: dct:hasPart.</a:documentation>
+    <element name="hasPart">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="hasSourceCode">
+    <a:documentation>Source code of the application. CodeMeta: hasSourceCode. DCAT: none (dcat:qualifiedRelation needs a role vocabulary).</a:documentation>
+    <element name="hasSourceCode">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="identifier">
+    <a:documentation>Identifier other than the IRI (DOI, ISO number…), possibly issued by an agency. CodeMeta: identifier. DCAT: dct:identifier, or adms:identifier when schemaAgency is given.</a:documentation>
+    <element name="identifier">
+      <optional>
+        <attribute name="schemaAgency">
+          <a:documentation>Agency that issues the identifier (ISO, W3C…). CodeMeta: none. DCAT: adms:schemaAgency.</a:documentation>
+          <ref name="literal"/>
+        </attribute>
+      </optional>
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="installUrl">
+    <a:documentation>Page from which the software can be installed (store, package page). CodeMeta: installUrl. DCAT: dcat:accessURL of a distribution.</a:documentation>
+    <element name="installUrl">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="interoperabilityLevel">
+    <a:documentation>Level of interoperability the resource supports (Legal, Organisational, Political, Semantic, Technical). CodeMeta: none. DCAT: adms:interoperabilityLevel.</a:documentation>
+    <element name="interoperabilityLevel">
+      <ref name="admsInteroperabilityLevel"/>
+    </element>
+  </define>
+  <define name="isAccessibleForFree">
+    <a:documentation>true if the resource can be used without payment. CodeMeta: isAccessibleForFree. DCAT: dct:accessRights (mapped value).</a:documentation>
+    <element name="isAccessibleForFree">
+      <data type="boolean"/>
+    </element>
+  </define>
+  <define name="isPartOf">
+    <a:documentation>Resource this one is part of. CodeMeta: isPartOf. DCAT: dct:isPartOf.</a:documentation>
+    <element name="isPartOf">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="isSourceCodeOf">
+    <a:documentation>Application built from this source code. CodeMeta: isSourceCodeOf. DCAT: none (dcat:qualifiedRelation needs a role vocabulary).</a:documentation>
+    <element name="isSourceCodeOf">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="issueTracker">
+    <a:documentation>Page where bugs and requests are reported. CodeMeta: issueTracker. DCAT: none.</a:documentation>
+    <element name="issueTracker">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="keywords">
+    <a:documentation>Keywords of the resource, one keyword element each. CodeMeta: keywords. DCAT: dcat:keyword, one per keyword.</a:documentation>
+    <element name="keywords">
+      <optional>
+        <ref name="lang"/>
+      </optional>
+      <oneOrMore>
+        <ref name="keyword"/>
+      </oneOrMore>
+    </element>
+  </define>
+  <define name="keyword">
+    <a:documentation>One keyword or tag, as a word or short phrase. CodeMeta: an item of keywords. DCAT: dcat:keyword.</a:documentation>
+    <element name="keyword">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="language">
+    <a:documentation>Language of the content of the resource (BCP 47: en, fr…), not of the record. CodeMeta: none (sdo:inLanguage is outside the context). DCAT: dct:language.</a:documentation>
+    <element name="language">
+      <data type="language"/>
+    </element>
+  </define>
+  <define name="license">
+    <a:documentation>Licence: an IRI (SPDX preferred) or a described licence. CodeMeta: license. DCAT: dct:license, moved to the distributions when the resource has a single licence (DCAT-AP).</a:documentation>
+    <element name="license">
+      <ref name="work"/>
+    </element>
+  </define>
+  <define name="maintainer">
+    <a:documentation>Agent currently responsible for keeping the resource up to date; the order is kept. CodeMeta: maintainer. DCAT: prov:qualifiedAttribution (role custodian).</a:documentation>
+    <element name="maintainer">
+      <ref name="roleAttrs"/>
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="memoryRequirements">
+    <a:documentation>Minimum memory needed (2 GB…). CodeMeta: memoryRequirements. DCAT: none.</a:documentation>
+    <element name="memoryRequirements">
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="name">
+    <a:documentation>Name or title, as given by the publisher. CodeMeta: name. DCAT: dct:title.</a:documentation>
+    <element name="name">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="nextVersion">
+    <a:documentation>IRI of the version that follows this one. CodeMeta: none. DCAT: adms:next.</a:documentation>
+    <element name="nextVersion">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="operatingSystem">
+    <a:documentation>Operating system supported (Windows, macOS, Linux…). CodeMeta: operatingSystem. DCAT: none.</a:documentation>
+    <element name="operatingSystem">
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="permissions">
+    <a:documentation>Permission the software needs (network access, file system…). CodeMeta: permissions. DCAT: none.</a:documentation>
+    <element name="permissions">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="previousVersion">
+    <a:documentation>IRI of the version this one follows. CodeMeta: none. DCAT: dcat:previousVersion, adms:prev.</a:documentation>
+    <element name="previousVersion">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="processorRequirements">
+    <a:documentation>Processor architecture needed (x86-64, ARM…). CodeMeta: processorRequirements. DCAT: none.</a:documentation>
+    <element name="processorRequirements">
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="producer">
+    <a:documentation>Agent that produced the resource, when distinct from authors and publisher (project, laboratory). CodeMeta: producer. DCAT: none (no matching role in the INSPIRE register of ISO 19115 roles).</a:documentation>
+    <element name="producer">
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="programmingLanguage">
+    <a:documentation>Language the source code is written in (XSLT, Java…), as text or described. CodeMeta: programmingLanguage (ComputerLanguage node). DCAT: none.</a:documentation>
+    <element name="programmingLanguage">
+      <choice>
+        <ref name="literal"/>
+        <group>
+          <ref name="nodeAttrs"/>
+          <interleave>
+            <oneOrMore>
+              <ref name="name"/>
+            </oneOrMore>
+            <optional>
+              <ref name="version"/>
+            </optional>
+            <zeroOrMore>
+              <choice>
+                <ref name="alternateName"/>
+                <ref name="identifier"/>
+                <ref name="url"/>
+              </choice>
+            </zeroOrMore>
+          </interleave>
+        </group>
+      </choice>
+    </element>
+  </define>
+  <define name="provider">
+    <a:documentation>Agent that hosts or operates the resource (service provider). CodeMeta: provider. DCAT: prov:qualifiedAttribution (role resourceProvider).</a:documentation>
+    <element name="provider">
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="publisher">
+    <a:documentation>Agent responsible for making the resource available (publisher, standards body). CodeMeta: publisher. DCAT: dct:publisher.</a:documentation>
+    <element name="publisher">
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="readme">
+    <a:documentation>README file of the software. CodeMeta: readme. DCAT: foaf:page.</a:documentation>
+    <element name="readme">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="referencePublication">
+    <a:documentation>Main publication describing the software (article, paper). CodeMeta: referencePublication. DCAT: dct:isReferencedBy.</a:documentation>
+    <element name="referencePublication">
+      <ref name="work"/>
+    </element>
+  </define>
+  <define name="relatedLink">
+    <a:documentation>Any other relevant page (project site, news, blog). CodeMeta: relatedLink. DCAT: dct:relation.</a:documentation>
+    <element name="relatedLink">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="relatedSoftware">
+    <a:documentation>Other software linked to this one (plug-in, companion tool, alternative). CodeMeta: relatedSoftware. DCAT: dct:relation.</a:documentation>
+    <element name="relatedSoftware">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="releaseNotes">
+    <a:documentation>What changed in this version. CodeMeta: releaseNotes. DCAT: adms:versionNotes.</a:documentation>
+    <element name="releaseNotes">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="representationTechnique">
+    <a:documentation>Schema language of the distribution: an ADMS value, or the IRI of a technique missing from ADMS (ODD, NVDL…). CodeMeta: none. DCAT: adms:representationTechnique.</a:documentation>
+    <element name="representationTechnique">
+      <choice>
+        <ref name="admsRepresentationTechnique"/>
+        <ref name="iri"/>
+      </choice>
+    </element>
+  </define>
+  <define name="review">
+    <a:documentation>Evaluation of the resource (review, peer review). CodeMeta: review (Review node). DCAT: none.</a:documentation>
+    <element name="review">
+      <choice>
+        <ref name="iri"/>
+        <group>
+          <ref name="nodeAttrs"/>
+          <interleave>
+            <optional>
+              <ref name="datePublished"/>
+            </optional>
+            <zeroOrMore>
+              <choice>
+                <ref name="name"/>
+                <ref name="author"/>
+                <ref name="reviewAspect"/>
+                <ref name="reviewBody"/>
+              </choice>
+            </zeroOrMore>
+          </interleave>
+        </group>
+      </choice>
+    </element>
+  </define>
+  <define name="reviewAspect">
+    <a:documentation>Aspect the review evaluates (usability, documentation…). CodeMeta: reviewAspect. DCAT: none.</a:documentation>
+    <element name="reviewAspect">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="reviewBody">
+    <a:documentation>Text of the review. CodeMeta: reviewBody. DCAT: none.</a:documentation>
+    <element name="reviewBody">
+      <ref name="langLiteral"/>
+    </element>
+  </define>
+  <define name="runtimePlatform">
+    <a:documentation>Runtime platform (Java 17, Python 3…). CodeMeta: runtimePlatform. DCAT: none.</a:documentation>
+    <element name="runtimePlatform">
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="sameAs">
+    <a:documentation>IRI of the same resource described elsewhere (Wikidata, Software Heritage…). CodeMeta: sameAs. DCAT: owl:sameAs.</a:documentation>
+    <element name="sameAs">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="sample">
+    <a:documentation>Example of use of the resource (sample document, example file). CodeMeta: none. DCAT: adms:sample.</a:documentation>
+    <element name="sample">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="softwareHelp">
+    <a:documentation>Help or support for users (manual, FAQ, forum). CodeMeta: softwareHelp. DCAT: foaf:page.</a:documentation>
+    <element name="softwareHelp">
+      <ref name="work"/>
+    </element>
+  </define>
+  <define name="softwareRequirements">
+    <a:documentation>Software needed to install or run this one, as text or described. CodeMeta: softwareRequirements. DCAT: dct:requires (an IRI or a described resource; a text dependency is not exported).</a:documentation>
+    <element name="softwareRequirements">
+      <choice>
+        <ref name="literal"/>
+        <ref name="resource"/>
+      </choice>
+    </element>
+  </define>
+  <define name="softwareVersion">
+    <a:documentation>Software version, when it differs from version. CodeMeta: softwareVersion. DCAT: dcat:version, when the resource has no version.</a:documentation>
+    <element name="softwareVersion">
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="spatial">
+    <a:documentation>Geographic area covered, as the IRI of a place (EU countries authority, GeoNames…). CodeMeta: none. DCAT: dct:spatial.</a:documentation>
+    <element name="spatial">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="sponsor">
+    <a:documentation>Agent that supports the resource through a pledge or a contribution. CodeMeta: sponsor. DCAT: none (no sponsor role in the INSPIRE register of ISO 19115 roles).</a:documentation>
+    <element name="sponsor">
+      <ref name="agent"/>
+    </element>
+  </define>
+  <define name="status">
+    <a:documentation>Life-cycle status (Completed, UnderDevelopment, Deprecated, Withdrawn). CodeMeta: none. DCAT: adms:status (EU Distribution Status on a distribution, for DCAT-AP).</a:documentation>
+    <element name="status">
+      <ref name="admsStatus"/>
+    </element>
+  </define>
+  <define name="storageRequirements">
+    <a:documentation>Disk space needed (500 MB…). CodeMeta: storageRequirements. DCAT: none.</a:documentation>
+    <element name="storageRequirements">
+      <ref name="literal"/>
+    </element>
+  </define>
+  <define name="supportedSchema">
+    <a:documentation>Schema according to which the registry can provide data about its content (ADMS, DCAT-AP…). CodeMeta: none. DCAT: adms:supportedSchema.</a:documentation>
+    <element name="supportedSchema">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="supportingData">
+    <a:documentation>Data the software needs or comes with (data set, data feed). CodeMeta: supportingData (DataFeed node). DCAT: none (dcat:qualifiedRelation needs a role vocabulary).</a:documentation>
+    <element name="supportingData">
+      <ref name="work"/>
+    </element>
+  </define>
+  <define name="targetProduct">
+    <a:documentation>Product the code applies to (application, operating system…). CodeMeta: targetProduct. DCAT: dct:relation.</a:documentation>
+    <element name="targetProduct">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="theme">
+    <a:documentation>Subject of the resource, as the IRI of a concept from the theme taxonomy. CodeMeta: none. DCAT: dcat:theme.</a:documentation>
+    <element name="theme">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="themeTaxonomy">
+    <a:documentation>Taxonomy of the themes used by the registry (IRI of a skos:ConceptScheme). CodeMeta: none. DCAT: dcat:themeTaxonomy.</a:documentation>
+    <element name="themeTaxonomy">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="translation">
+    <a:documentation>Translation of the resource into another language (translated guidelines…). CodeMeta: none. DCAT: adms:translation.</a:documentation>
+    <element name="translation">
+      <ref name="resourceRef"/>
+    </element>
+  </define>
+  <define name="url">
+    <a:documentation>Main web page of the resource (home or landing page). CodeMeta: url. DCAT: dcat:landingPage (foaf:homepage on the registry).</a:documentation>
+    <element name="url">
+      <ref name="iri"/>
+    </element>
+  </define>
+  <define name="version">
+    <a:documentation>Version number or label (4.10.2, P5…). CodeMeta: version. DCAT: dcat:version.</a:documentation>
+    <element name="version">
+      <ref name="literal"/>
+    </element>
+  </define>
+</grammar>

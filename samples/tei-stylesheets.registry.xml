@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="../schemas/registry/registry.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<!-- Registry record for the TEI XSLT Stylesheets, converted from samples/tei-stylesheets.codemeta.xml (CodeMeta 4.0) -->
+<resource xmlns="urn:markup-registry" kind="software application">
+  <name>TEI XSLT Stylesheets</name>
+  <description>A family of XSLT 3.0 stylesheets to transform TEI XML documents to various formats, including XHTML, LaTeX, XSL Formatting Objects, ePub, plain text, RDF, JSON; and to/from Word OOXML (docx) and OpenOffice (odt).</description>
+  <keywords>
+    <keyword>TEI</keyword>
+    <keyword>XSLT</keyword>
+    <keyword>ODD</keyword>
+    <keyword>document conversion</keyword>
+  </keywords>
+  <url>https://github.com/TEIC/Stylesheets</url>
+
+  <version>7.61.0</version>
+  <datePublished>2026-07-28</datePublished>
+
+  <author>
+    <organization id="https://tei-c.org/">
+      <name>TEI Consortium</name>
+      <url>https://tei-c.org/</url>
+    </organization>
+  </author>
+  <copyrightHolder>
+    <organization id="https://tei-c.org/"/>
+  </copyrightHolder>
+
+  <license>https://spdx.org/licenses/BSD-2-Clause</license>
+  <license>https://spdx.org/licenses/CC-BY-SA-3.0</license>
+
+  <software>
+    <developmentStatus>active</developmentStatus>
+    <programmingLanguage>
+      <name>XSLT</name>
+      <version>3.0</version>
+      <url>https://www.w3.org/TR/xslt-30/</url>
+    </programmingLanguage>
+    <softwareRequirements>
+      <resource kind="application">
+        <name>Apache Ant</name>
+        <version>1.9</version>
+      </resource>
+    </softwareRequirements>
+    <codeRepository>https://github.com/TEIC/Stylesheets</codeRepository>
+    <issueTracker>https://github.com/TEIC/Stylesheets/issues</issueTracker>
+    <continuousIntegration>https://github.com/TEIC/Stylesheets/actions</continuousIntegration>
+    <readme>https://github.com/TEIC/Stylesheets/blob/dev/README.md</readme>
+  </software>
+
+  <distribution>
+    <downloadUrl>https://github.com/TEIC/Stylesheets/releases/download/v7.61.0/tei-xsl-7.61.0.zip</downloadUrl>
+  </distribution>
+</resource>

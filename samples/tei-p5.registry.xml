@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="../schemas/registry/registry.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<!-- Registry record for TEI P5, converted from samples/tei-p5.adms.xml (ADMS 1.01 XML) -->
+<resource xmlns="urn:markup-registry" id="https://tei-c.org/guidelines/p5/"
+  kind="markupLanguage" xml:lang="en">
+  <name>TEI P5: Guidelines for Electronic Text Encoding and Interchange</name>
+  <assetType>Schema</assetType>
+  <alternateName>Text Encoding Initiative</alternateName>
+  <alternateName xml:lang="">TEI</alternateName>
+  <identifier>TEI P5</identifier>
+  <description>The TEI Guidelines define an XML vocabulary and a modular schema framework for the encoding of texts in digital form, chiefly in the humanities, social sciences and linguistics.</description>
+  <description xml:lang="fr">Les recommandations de la TEI définissent un vocabulaire XML et un cadre modulaire de schémas pour l’encodage des textes sous forme numérique, principalement en sciences humaines et sociales et en linguistique.</description>
+  <keywords>
+    <keyword>XML</keyword>
+    <keyword>text encoding</keyword>
+    <keyword>descriptive markup</keyword>
+    <keyword>digital humanities</keyword>
+  </keywords>
+  <language>en</language>
+  <url>https://tei-c.org/</url>
+
+  <status>Completed</status>
+  <interoperabilityLevel>Semantic</interoperabilityLevel>
+  <version>4.10.2</version>
+  <dateCreated>2007-11-01</dateCreated>
+  <dateModified>2025-07-08</dateModified>
+
+  <publisher>
+    <organization id="https://tei-c.org/">
+      <name>TEI Consortium</name>
+    </organization>
+  </publisher>
+
+  <documentation>
+    <name>TEI P5 Guidelines</name>
+    <url>https://tei-c.org/release/doc/tei-p5-doc/en/html/</url>
+  </documentation>
+
+  <distribution id="https://github.com/TEIC/TEI/releases">
+    <name>TEI P5 release packages</name>
+    <accessUrl>https://github.com/TEIC/TEI/releases</accessUrl>
+    <encodingFormat>application/zip</encodingFormat>
+    <representationTechnique>RelaxNG</representationTechnique>
+    <status>Completed</status>
+    <license>
+      <name>CC BY 3.0</name>
+      <url>https://creativecommons.org/licenses/by/3.0/</url>
+    </license>
+  </distribution>
+
+  <record>
+    <language>fr</language>
+    <change date="2026-12-06"/>
+  </record>
+</resource>
