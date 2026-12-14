@@ -1,0 +1,3 @@
+[submodule "vocabularies/ADMS-AP"]
+	path = vocabularies/ADMS-AP
+	url = https://github.com/SEMICeu/ADMS-AP
