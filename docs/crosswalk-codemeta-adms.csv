@@ -1,110 +1,110 @@
 section,codemeta_term,codemeta_iri,adms_dcat_term,mapping,level,dcat_ap_3,codemeta_official_dcat3,adms_1_xml,comment
-class,SoftwareSourceCode,schema:SoftwareSourceCode,adms:Asset,skos:narrowMatch,Asset,no,,SemanticAsset,"An adms:Asset whose dct:type is a software concept. DCAT has no software class: dcat:Resource is not meant to be used directly, and dcat:Dataset is a semantic stretch. A profile must declare adms:Asset as a subclass of dcat:Resource (or dcat:Dataset, as ADMS 2 suggests)."
-class,SoftwareApplication,schema:SoftwareApplication,adms:Asset,skos:narrowMatch,Asset,no,,SemanticAsset,"CodeMeta does not separate work and manifestation: an application release is still described on the asset node. Release files map to adms:AssetDistribution."
-class,WebApplication,schema:WebApplication,adms:Asset,skos:narrowMatch,Asset,no,,SemanticAsset,
-class,WebAPI,schema:WebAPI,dcat:DataService,skos:closeMatch,Asset,DataService,,,W3C DCAT 3 Appendix B aligns dcat:DataService with schema:WebAPI.
-class,Person,schema:Person,foaf:Person,skos:exactMatch,Agent,Agent,,,DCAT-AP uses foaf:Agent for creator and publisher.
-class,Organization,schema:Organization,foaf:Organization,skos:exactMatch,Agent,Agent,,Publisher,ADMS 1 publisher type comes from the ADMS publishertype vocabulary.
-class,ContactPoint,schema:ContactPoint,vcard:Kind,skos:closeMatch,ContactPoint,Kind,,cac:Contact,
-class,Role,schema:Role,dcat:Relationship / prov:Attribution,skos:closeMatch,Relationship,Relationship,,,"DCAT 3 Appendix B aligns dcat:Relationship with schema:Role. For agent roles, use prov:qualifiedAttribution with dcat:hadRole."
-class,DefinedTerm,schema:DefinedTerm,skos:Concept,skos:closeMatch,Concept,Concept,,,
-class,CreativeWork,schema:CreativeWork,foaf:Document,skos:broadMatch,Document,Document,,Documentation,
-class,ScholarlyArticle,schema:ScholarlyArticle,foaf:Document,skos:broadMatch,Document,Document,,,bibo:AcademicArticle is a closer target outside DCAT.
-class,DataFeed,schema:DataFeed,dcat:Dataset,skos:broadMatch,Asset,Dataset,,,DCAT 3 Appendix B maps continuously updated datasets to schema:DataFeed.
-class,ComputerLanguage,schema:ComputerLanguage,,none,,,,,No DCAT or ADMS class.
-class,Grant,schema:Grant,,none,,,,,No DCAT or ADMS class (frapo:Grant outside DCAT).
-class,Review,schema:Review,,none,,,,,
-thing,name,schema:name,dct:title,skos:exactMatch,Asset,Dataset,dcterms:title,SemanticAsset/cbc:Name,
-thing,alternateName,schema:alternateName,skos:altLabel,skos:closeMatch,Asset,no,,SemanticAsset/cvb:AlternativeName,Used in the ADMS 2 example DCAT profile; not in DCAT-AP 3.0.1.
-thing,description,schema:description,dct:description,skos:exactMatch,Asset,Dataset,dcterms:description,SemanticAsset/cbc:Description,
-thing,identifier,schema:identifier,dct:identifier,skos:closeMatch,Asset,Dataset,dcterms:identifier,SemanticAsset/cvb:IdentifierID,"Structured identifiers (scheme + agency) go to adms:identifier / adms:Identifier, which CodeMeta 4.0 cannot express."
-thing,url,schema:url,dcat:landingPage,skos:closeMatch,Asset,Dataset,dcat:landingPage,SemanticAsset/cva:HomepageDocumentation,DCAT 3 Appendix B maps dcat:landingPage to schema:url.
-thing,sameAs,schema:sameAs,owl:sameAs,skos:relatedMatch,Asset,no,dcat:qualifiedRelation,,"schema:sameAs points to a reference web page; owl:sameAs asserts identity. Prefer dct:relation if identity is not intended."
-thing,relatedLink,schema:relatedLink,dct:relation,skos:broadMatch,Asset,Dataset,dcterms:relation,SemanticAsset/cva:RelatedpageDocumentation,
-agent,author,schema:author,dct:creator,skos:closeMatch,Asset,Dataset,dcterms:creator,,"Author order (JSON-LD @list) is lost in DCAT. ADMS 1 XML has no creator element."
-agent,contributor,schema:contributor,dct:contributor,skos:exactMatch,Asset,no,dcterms:contributor,,"Not in DCAT 3 or DCAT-AP; alternative: prov:qualifiedAttribution with dcat:hadRole contributor. Order is lost."
-agent,maintainer,schema:maintainer,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,"Attribution with a role (e.g. ISO 19115 custodian). A maintainer email may also feed dcat:contactPoint."
-agent,editor,schema:editor,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,Attribution with role editor.
-agent,copyrightHolder,schema:copyrightHolder,dct:rightsHolder,skos:exactMatch,Asset,no,dcterms:rights,,"The official crosswalk maps to dct:rights, whose range is a rights statement, not an agent."
-agent,producer,schema:producer,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,
-agent,provider,schema:provider,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,
-agent,publisher,schema:publisher,dct:publisher,skos:exactMatch,Asset,Dataset,dcterms:publisher,SemanticAsset/cva:Publisher,DCAT-AP allows at most one publisher per dataset.
-agent,funder,schema:funder,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,Attribution with role funder.
-agent,sponsor,schema:sponsor,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,Attribution with role sponsor.
-agent,funding,schema:funding,,none,,,,,No grant model in DCAT or ADMS.
-agent,creditText,schema:creditText,dct:bibliographicCitation,skos:relatedMatch,Asset,no,,,
-date,dateCreated,schema:dateCreated,dct:created,skos:exactMatch,Asset,no,dcterms:created,SemanticAsset/cvb:CreationDate,Not a DCAT 3 property; used by the ADMS 2 examples.
-date,dateModified,schema:dateModified,dct:modified,skos:exactMatch,Asset,Dataset,dcterms:modified,SemanticAsset/cvb:LastModificationDate,
-date,datePublished,schema:datePublished,dct:issued,skos:exactMatch,Asset,Dataset,dcterms:issued,,
+class,SoftwareSourceCode,sdo:SoftwareSourceCode,adms:Asset,skos:narrowMatch,Asset,no,,SemanticAsset,"An adms:Asset whose dct:type is a software concept. DCAT has no software class: dcat:Resource is not meant to be used directly, and dcat:Dataset is a semantic stretch. A profile must declare adms:Asset as a subclass of dcat:Resource (or dcat:Dataset, as ADMS 2 suggests)."
+class,SoftwareApplication,sdo:SoftwareApplication,adms:Asset,skos:narrowMatch,Asset,no,,SemanticAsset,"CodeMeta does not separate work and manifestation: an application release is still described on the asset node. Release files map to adms:AssetDistribution."
+class,WebApplication,sdo:WebApplication,adms:Asset,skos:narrowMatch,Asset,no,,SemanticAsset,
+class,WebAPI,sdo:WebAPI,dcat:DataService,skos:closeMatch,Asset,DataService,,,W3C DCAT 3 Appendix B aligns dcat:DataService with sdo:WebAPI.
+class,Person,sdo:Person,foaf:Person,skos:exactMatch,Agent,Agent,,,DCAT-AP uses foaf:Agent for creator and publisher.
+class,Organization,sdo:Organization,foaf:Organization,skos:exactMatch,Agent,Agent,,Publisher,ADMS 1 publisher type comes from the ADMS publishertype vocabulary.
+class,ContactPoint,sdo:ContactPoint,vcard:Kind,skos:closeMatch,ContactPoint,Kind,,cac:Contact,
+class,Role,sdo:Role,dcat:Relationship / prov:Attribution,skos:closeMatch,Relationship,Relationship,,,"DCAT 3 Appendix B aligns dcat:Relationship with sdo:Role. For agent roles, use prov:qualifiedAttribution with dcat:hadRole."
+class,DefinedTerm,sdo:DefinedTerm,skos:Concept,skos:closeMatch,Concept,Concept,,,
+class,CreativeWork,sdo:CreativeWork,foaf:Document,skos:broadMatch,Document,Document,,Documentation,
+class,ScholarlyArticle,sdo:ScholarlyArticle,foaf:Document,skos:broadMatch,Document,Document,,,bibo:AcademicArticle is a closer target outside DCAT.
+class,DataFeed,sdo:DataFeed,dcat:Dataset,skos:broadMatch,Asset,Dataset,,,DCAT 3 Appendix B maps continuously updated datasets to sdo:DataFeed.
+class,ComputerLanguage,sdo:ComputerLanguage,,none,,,,,No DCAT or ADMS class.
+class,Grant,sdo:Grant,,none,,,,,No DCAT or ADMS class (frapo:Grant outside DCAT).
+class,Review,sdo:Review,,none,,,,,
+thing,name,sdo:name,dct:title,skos:exactMatch,Asset,Dataset,dcterms:title,SemanticAsset/cbc:Name,
+thing,alternateName,sdo:alternateName,skos:altLabel,skos:closeMatch,Asset,no,,SemanticAsset/cvb:AlternativeName,Used in the ADMS 2 example DCAT profile; not in DCAT-AP 3.0.1.
+thing,description,sdo:description,dct:description,skos:exactMatch,Asset,Dataset,dcterms:description,SemanticAsset/cbc:Description,
+thing,identifier,sdo:identifier,dct:identifier,skos:closeMatch,Asset,Dataset,dcterms:identifier,SemanticAsset/cvb:IdentifierID,"Structured identifiers (scheme + agency) go to adms:identifier / adms:Identifier, which CodeMeta 4.0 cannot express."
+thing,url,sdo:url,dcat:landingPage,skos:closeMatch,Asset,Dataset,dcat:landingPage,SemanticAsset/cva:HomepageDocumentation,DCAT 3 Appendix B maps dcat:landingPage to sdo:url.
+thing,sameAs,sdo:sameAs,owl:sameAs,skos:relatedMatch,Asset,no,dcat:qualifiedRelation,,"sdo:sameAs points to a reference web page; owl:sameAs asserts identity. Prefer dct:relation if identity is not intended."
+thing,relatedLink,sdo:relatedLink,dct:relation,skos:broadMatch,Asset,Dataset,dcterms:relation,SemanticAsset/cva:RelatedpageDocumentation,
+agent,author,sdo:author,dct:creator,skos:closeMatch,Asset,Dataset,dcterms:creator,,"Author order (JSON-LD @list) is lost in DCAT. ADMS 1 XML has no creator element."
+agent,contributor,sdo:contributor,dct:contributor,skos:exactMatch,Asset,no,dcterms:contributor,,"Not in DCAT 3 or DCAT-AP; alternative: prov:qualifiedAttribution with dcat:hadRole contributor. Order is lost."
+agent,maintainer,sdo:maintainer,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,"Attribution with a role (e.g. ISO 19115 custodian). A maintainer email may also feed dcat:contactPoint."
+agent,editor,sdo:editor,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,Attribution with role editor.
+agent,copyrightHolder,sdo:copyrightHolder,dct:rightsHolder,skos:exactMatch,Asset,no,dcterms:rights,,"The official crosswalk maps to dct:rights, whose range is a rights statement, not an agent."
+agent,producer,sdo:producer,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,
+agent,provider,sdo:provider,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,
+agent,publisher,sdo:publisher,dct:publisher,skos:exactMatch,Asset,Dataset,dcterms:publisher,SemanticAsset/cva:Publisher,DCAT-AP allows at most one publisher per dataset.
+agent,funder,sdo:funder,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,Attribution with role funder.
+agent,sponsor,sdo:sponsor,prov:qualifiedAttribution,skos:relatedMatch,Relationship,Dataset,prov:qualifiedAttribution,,Attribution with role sponsor.
+agent,funding,sdo:funding,,none,,,,,No grant model in DCAT or ADMS.
+agent,creditText,sdo:creditText,dct:bibliographicCitation,skos:relatedMatch,Asset,no,,,
+date,dateCreated,sdo:dateCreated,dct:created,skos:exactMatch,Asset,no,dcterms:created,SemanticAsset/cvb:CreationDate,Not a DCAT 3 property; used by the ADMS 2 examples.
+date,dateModified,sdo:dateModified,dct:modified,skos:exactMatch,Asset,Dataset,dcterms:modified,SemanticAsset/cvb:LastModificationDate,
+date,datePublished,sdo:datePublished,dct:issued,skos:exactMatch,Asset,Dataset,dcterms:issued,,
 date,embargoEndDate,codemeta:embargoEndDate,dct:available,skos:relatedMatch,Asset,no,,,
-date,copyrightYear,schema:copyrightYear,dct:rights,skos:relatedMatch,Asset,no,dcterms:rights,,"Part of a rights statement. DCAT-AP accepts dct:rights on Distribution and Catalog only."
-version,version,schema:version,dcat:version,skos:exactMatch,Asset,Dataset,dcat:version,SemanticAsset/cvb:Version,The ADMS 2 example profile uses owl:versionInfo.
-version,softwareVersion,schema:softwareVersion,dcat:version,skos:closeMatch,Asset,Dataset,dcat:version,SemanticAsset/cvb:Version,
-version,releaseNotes,schema:releaseNotes,adms:versionNotes,skos:closeMatch,Asset,Dataset,adms:versionNotes,SemanticAsset/cvb:VersionNotes,releaseNotes also accepts a URL; adms:versionNotes is a literal.
-version,developmentStatus,codemeta:developmentStatus,adms:status,skos:relatedMatch,Asset,no,,SemanticAsset/cva:AssetStatus,"Different vocabularies: repostatus.org vs ADMS status (Completed, Deprecated, UnderDevelopment, Withdrawn). DCAT-AP has adms:status on Distribution and CatalogRecord only."
-version,isAccessibleForFree,schema:isAccessibleForFree,dct:accessRights,skos:relatedMatch,Asset,Dataset,,,Use the EU access-right vocabulary (PUBLIC).
-description,keywords,schema:keywords,dcat:keyword,skos:exactMatch,Asset,Dataset,dcat:keyword,SemanticAsset/cbc:Keyword,
-description,applicationCategory,schema:applicationCategory,dcat:theme,skos:relatedMatch,Asset,Dataset,,SemanticAsset/cva:Theme,dcat:theme expects a skos:Concept from a declared theme taxonomy.
-description,applicationSubCategory,schema:applicationSubCategory,dcat:theme,skos:relatedMatch,Asset,Dataset,,SemanticAsset/cva:Theme,
-description,featureList,schema:featureList,,none,,,,,
-description,programmingLanguage,schema:programmingLanguage,,none,,,,,"No DCAT equivalent. adms:representationTechnique is the analogous notion for semantic assets (schema languages), at distribution level."
-description,encodingFormat,schema:encodingFormat,dcat:mediaType / dct:format,skos:closeMatch,Distribution,Distribution,dcat:mediaType,Distribution/cva:FileFormat,DCAT 3 Appendix B maps dct:format and dcat:mediaType to schema:encodingFormat.
-description,license,schema:license,dct:license,skos:exactMatch,Distribution,Distribution,dcterms:license,Distribution/cva:Licence,"DCAT 3 allows dct:license on any resource; DCAT-AP only on Distribution, Catalog and DataService."
-link,codeRepository,schema:codeRepository,dcat:accessURL,skos:relatedMatch,Distribution,Distribution,dcat:accessURL,Distribution/cvb:AccessUrl,"Best modelled as a source-code distribution whose dcat:accessURL is the repository; doap:repository is the exact semantic match outside DCAT."
+date,copyrightYear,sdo:copyrightYear,dct:rights,skos:relatedMatch,Asset,no,dcterms:rights,,"Part of a rights statement. DCAT-AP accepts dct:rights on Distribution and Catalog only."
+version,version,sdo:version,dcat:version,skos:exactMatch,Asset,Dataset,dcat:version,SemanticAsset/cvb:Version,The ADMS 2 example profile uses owl:versionInfo.
+version,softwareVersion,sdo:softwareVersion,dcat:version,skos:closeMatch,Asset,Dataset,dcat:version,SemanticAsset/cvb:Version,
+version,releaseNotes,sdo:releaseNotes,adms:versionNotes,skos:closeMatch,Asset,Dataset,adms:versionNotes,SemanticAsset/cvb:VersionNotes,releaseNotes also accepts a URL; adms:versionNotes is a literal.
+version,developmentStatus,codemeta:developmentStatus,adms:status,skos:relatedMatch,Asset,no,,SemanticAsset/cva:AssetStatus,"Different vocabularies: repostatus.org vs the ADMS 1.0 status code list (Completed, Deprecated, UnderDevelopment, Withdrawn), used in the ADMS 2 examples but not mandated. DCAT-AP has adms:status on Distribution and CatalogRecord only; on Distribution it requires the EU Distribution Status vocabulary (COMPLETED, DEPRECATED, DEVELOP, WITHDRAWN)."
+version,isAccessibleForFree,sdo:isAccessibleForFree,dct:accessRights,skos:relatedMatch,Asset,Dataset,,,Use the EU access-right vocabulary (PUBLIC).
+description,keywords,sdo:keywords,dcat:keyword,skos:exactMatch,Asset,Dataset,dcat:keyword,SemanticAsset/cbc:Keyword,
+description,applicationCategory,sdo:applicationCategory,dcat:theme,skos:relatedMatch,Asset,Dataset,,SemanticAsset/cva:Theme,dcat:theme expects a skos:Concept from a declared theme taxonomy.
+description,applicationSubCategory,sdo:applicationSubCategory,dcat:theme,skos:relatedMatch,Asset,Dataset,,SemanticAsset/cva:Theme,
+description,featureList,sdo:featureList,,none,,,,,
+description,programmingLanguage,sdo:programmingLanguage,,none,,,,,"No DCAT equivalent. adms:representationTechnique is the analogous notion for semantic assets (schema languages), at distribution level."
+description,encodingFormat,sdo:encodingFormat,dcat:mediaType / dct:format,skos:closeMatch,Distribution,Distribution,dcat:mediaType,Distribution/cva:FileFormat,DCAT 3 Appendix B maps dct:format and dcat:mediaType to sdo:encodingFormat.
+description,license,sdo:license,dct:license,skos:exactMatch,Distribution,Distribution,dcterms:license,Distribution/cva:Licence,"DCAT 3 allows dct:license on any resource; DCAT-AP only on Distribution, Catalog and DataService."
+link,codeRepository,sdo:codeRepository,dcat:accessURL,skos:relatedMatch,Distribution,Distribution,dcat:accessURL,Distribution/cvb:AccessUrl,"Best modelled as a source-code distribution whose dcat:accessURL is the repository; doap:repository is the exact semantic match outside DCAT."
 link,issueTracker,codemeta:issueTracker,,none,,,dcat:qualifiedRelation,,doap:bug-database outside DCAT.
 link,continuousIntegration,codemeta:continuousIntegration,,none,,,dcat:qualifiedRelation,,
 link,readme,codemeta:readme,foaf:page,skos:relatedMatch,Asset,Dataset,dcat:qualifiedRelation,SemanticAsset/cva:MainDocumentation,
 link,buildInstructions,codemeta:buildInstructions,foaf:page,skos:relatedMatch,Asset,Dataset,dcat:qualifiedRelation,SemanticAsset/cva:RelatedDocumentation,
 link,documentation,codemeta:documentation,foaf:page,skos:closeMatch,Asset,Dataset,,SemanticAsset/cva:MainDocumentation,DCAT-AP uses foaf:page for documentation.
-link,softwareHelp,schema:softwareHelp,foaf:page,skos:relatedMatch,Asset,Dataset,,SemanticAsset/cva:RelatedDocumentation,
-link,downloadUrl,schema:downloadUrl,dcat:downloadURL,skos:exactMatch,Distribution,Distribution,dcat:downloadURL,Distribution/cvb:AccessUrl,
-link,installUrl,schema:installUrl,dcat:accessURL,skos:relatedMatch,Distribution,Distribution,,Distribution/cvb:AccessUrl,
-link,archivedAt,schema:archivedAt,dcat:accessURL,skos:relatedMatch,Distribution,Distribution,,,An archived copy (e.g. Software Heritage) is a distribution of its own.
-citation,citation,schema:citation,dct:references,skos:closeMatch,Asset,no,dcterms:references,,
+link,softwareHelp,sdo:softwareHelp,foaf:page,skos:relatedMatch,Asset,Dataset,,SemanticAsset/cva:RelatedDocumentation,
+link,downloadUrl,sdo:downloadUrl,dcat:downloadURL,skos:exactMatch,Distribution,Distribution,dcat:downloadURL,Distribution/cvb:AccessUrl,
+link,installUrl,sdo:installUrl,dcat:accessURL,skos:relatedMatch,Distribution,Distribution,,Distribution/cvb:AccessUrl,
+link,archivedAt,sdo:archivedAt,dcat:accessURL,skos:relatedMatch,Distribution,Distribution,,,An archived copy (e.g. Software Heritage) is a distribution of its own.
+citation,citation,sdo:citation,dct:references,skos:closeMatch,Asset,no,dcterms:references,,
 citation,citeAsID,codemeta:citeAsID,dct:identifier,skos:relatedMatch,Asset,Dataset,,,
 citation,citeWith,codemeta:citeWith,dct:relation,skos:broadMatch,Asset,Dataset,,,
 citation,referencePublication,codemeta:referencePublication,dct:isReferencedBy,skos:closeMatch,Asset,Dataset,dcat:qualifiedRelation,,
-citation,review,schema:review,,none,,,,,
-runtime,runtimePlatform,schema:runtimePlatform,,none,,,,,
-runtime,operatingSystem,schema:operatingSystem,,none,,,,,
-runtime,processorRequirements,schema:processorRequirements,,none,,,,,
-runtime,memoryRequirements,schema:memoryRequirements,,none,,,,,
-runtime,storageRequirements,schema:storageRequirements,,none,,,,,
-runtime,permissions,schema:permissions,,none,,,,,
-runtime,fileSize,schema:fileSize,dcat:byteSize,skos:closeMatch,Distribution,Distribution,dcat:byteSize,,"dcat:byteSize is a number of bytes; schema:fileSize is free text with a unit."
-runtime,softwareRequirements,schema:softwareRequirements,dct:requires,skos:closeMatch,Asset,no,,,
-runtime,supportingData,schema:supportingData,dcat:qualifiedRelation,skos:relatedMatch,Relationship,Dataset,dcat:qualifiedRelation,,
-runtime,targetProduct,schema:targetProduct,dct:relation,skos:broadMatch,Asset,Dataset,,,
+citation,review,sdo:review,,none,,,,,
+runtime,runtimePlatform,sdo:runtimePlatform,,none,,,,,
+runtime,operatingSystem,sdo:operatingSystem,,none,,,,,
+runtime,processorRequirements,sdo:processorRequirements,,none,,,,,
+runtime,memoryRequirements,sdo:memoryRequirements,,none,,,,,
+runtime,storageRequirements,sdo:storageRequirements,,none,,,,,
+runtime,permissions,sdo:permissions,,none,,,,,
+runtime,fileSize,sdo:fileSize,dcat:byteSize,skos:closeMatch,Distribution,Distribution,dcat:byteSize,,"dcat:byteSize is a number of bytes; sdo:fileSize is free text with a unit."
+runtime,softwareRequirements,sdo:softwareRequirements,dct:requires,skos:closeMatch,Asset,no,,,
+runtime,supportingData,sdo:supportingData,dcat:qualifiedRelation,skos:relatedMatch,Relationship,Dataset,dcat:qualifiedRelation,,
+runtime,targetProduct,sdo:targetProduct,dct:relation,skos:broadMatch,Asset,Dataset,,,
 relation,hasSourceCode,codemeta:hasSourceCode,dcat:qualifiedRelation,skos:relatedMatch,Relationship,Dataset,dcat:qualifiedRelation,,Or a source-code distribution of the same asset.
 relation,isSourceCodeOf,codemeta:isSourceCodeOf,dcat:qualifiedRelation,skos:relatedMatch,Relationship,Dataset,dcat:qualifiedRelation,,
 relation,relatedSoftware,codemeta:relatedSoftware,dct:relation,skos:broadMatch,Asset,Dataset,,SemanticAsset/cva:RelatedAssetReference,
-relation,hasPart,schema:hasPart,dct:hasPart / adms:includedAsset,skos:exactMatch,Asset,no,dcterms:hasPart,SemanticAsset/cva:IncludedAssetReference,
-relation,isPartOf,schema:isPartOf,dct:isPartOf,skos:exactMatch,Asset,no,dcterms:isPartOf,,
-person,givenName,schema:givenName,foaf:givenName,skos:exactMatch,Agent,no,,,
-person,familyName,schema:familyName,foaf:familyName,skos:exactMatch,Agent,no,,,
-person,email,schema:email,foaf:mbox / vcard:hasEmail,skos:closeMatch,Agent,no,,cac:Contact/cbc:ElectronicMail,foaf:mbox and vcard:hasEmail take a mailto: IRI.
-person,affiliation,schema:affiliation,org:memberOf,skos:relatedMatch,Agent,no,,,
-person,address,schema:address,vcard:hasAddress / locn:address,skos:closeMatch,Agent,no,,,
-person,contactPoint,schema:contactPoint,dcat:contactPoint,skos:closeMatch,Asset,Dataset,,SemanticAsset/cac:Contact,DCAT 3 Appendix B maps dcat:contactPoint to schema:contactPoint.
-person,contactType,schema:contactType,,none,,,,,
-role,roleName,schema:roleName,dcat:hadRole,skos:closeMatch,Relationship,Relationship,,,
-role,startDate,schema:startDate,,none,,,,,"dcat:startDate applies to periods of time, not to attributions."
-role,endDate,schema:endDate,,none,,,,,
-review,reviewAspect,schema:reviewAspect,,none,,,,,
-review,reviewBody,schema:reviewBody,,none,,,,,
+relation,hasPart,sdo:hasPart,dct:hasPart / adms:includedAsset,skos:exactMatch,Asset,no,dcterms:hasPart,SemanticAsset/cva:IncludedAssetReference,
+relation,isPartOf,sdo:isPartOf,dct:isPartOf,skos:exactMatch,Asset,no,dcterms:isPartOf,,
+person,givenName,sdo:givenName,foaf:givenName,skos:exactMatch,Agent,no,,,
+person,familyName,sdo:familyName,foaf:familyName,skos:exactMatch,Agent,no,,,
+person,email,sdo:email,foaf:mbox / vcard:hasEmail,skos:closeMatch,Agent,no,,cac:Contact/cbc:ElectronicMail,foaf:mbox and vcard:hasEmail take a mailto: IRI.
+person,affiliation,sdo:affiliation,org:memberOf,skos:relatedMatch,Agent,no,,,
+person,address,sdo:address,vcard:hasAddress / locn:address,skos:closeMatch,Agent,no,,,
+person,contactPoint,sdo:contactPoint,dcat:contactPoint,skos:closeMatch,Asset,Dataset,,SemanticAsset/cac:Contact,DCAT 3 Appendix B maps dcat:contactPoint to sdo:contactPoint.
+person,contactType,sdo:contactType,,none,,,,,
+role,roleName,sdo:roleName,dcat:hadRole,skos:closeMatch,Relationship,Relationship,,,
+role,startDate,sdo:startDate,,none,,,,,"dcat:startDate applies to periods of time, not to attributions."
+role,endDate,sdo:endDate,,none,,,,,
+review,reviewAspect,sdo:reviewAspect,,none,,,,,
+review,reviewBody,sdo:reviewBody,,none,,,,,
 adms,,,adms:AssetRepository / dcat:Catalog,none,Repository,Catalog,,Repository,"No CodeMeta equivalent: CodeMeta describes one software, not a catalogue. The registry itself is the repository."
 adms,,,adms:AssetDistribution / dcat:Distribution,none,Distribution,Distribution,,Distribution,"CodeMeta flattens distribution properties (downloadUrl, fileSize, encodingFormat) onto the software node."
 adms,,,dcat:CatalogRecord,none,CatalogRecord,CatalogRecord,,SemanticAsset/cvb:MetadataDate,"Metadata about the description itself (date, publisher, language). ADMS 1 XML carries MetadataDate, MetadataPublisher, MetadataLanguage."
 adms,,,dct:type,none,Asset,Dataset,,SemanticAsset/cva:AssetType,"Asset type as a concept value (ADMS asset type vocabulary), whereas CodeMeta types by RDF class (@type)."
 adms,,,adms:representationTechnique,none,Distribution,no,,Distribution/cva:RepresentationTechnique,"Key for an XML registry (RelaxNG, XMLSchema, DTD, Schematron). Not in DCAT-AP 3.0.1."
 adms,,,adms:interoperabilityLevel,none,Asset,no,,SemanticAsset/cva:InteroperabilityLevel,
-adms,,,adms:sample,none,Asset,Dataset,,SemanticAsset/cva:SampleAssetReference,schema:workExample is not in the CodeMeta 4.0 context.
-adms,,,adms:translation,none,Asset,no,,SemanticAsset/cva:TranslatedAssetReference,schema:workTranslation is not in the CodeMeta 4.0 context.
+adms,,,adms:sample,none,Asset,Dataset,,SemanticAsset/cva:SampleAssetReference,sdo:workExample is not in the CodeMeta 4.0 context.
+adms,,,adms:translation,none,Asset,no,,SemanticAsset/cva:TranslatedAssetReference,sdo:workTranslation is not in the CodeMeta 4.0 context.
 adms,,,adms:identifier / adms:Identifier,none,Identifier,Dataset,,SemanticAsset/cvb:IdentifierID,Structured identifier (skos:notation + adms:schemaAgency).
 adms,,,dcat:hasVersion / dcat:previousVersion / dcat:hasCurrentVersion,none,Asset,Dataset,,SemanticAsset/cva:PreviousVersionAssetReference,"Version links. DCAT-AP 3.0.1 only keeps dcat:hasVersion. ADMS 2 recommends the DCAT properties over adms:prev, adms:next and adms:last."
 adms,,,adms:supportedSchema,none,Repository,no,,Repository/cvb:SupportedSchema,
-adms,,,dct:language,none,Asset,Dataset,,SemanticAsset/cac:Language,"Language of the resource. schema:inLanguage exists but is not in the CodeMeta 4.0 context."
-adms,,,dct:conformsTo,none,Asset,Dataset,,,"Standard the resource conforms to. Key for an XML registry (tool implements standard). The official CodeMeta crosswalk maps schema:encoding here, which is a different notion."
+adms,,,dct:language,none,Asset,Dataset,,SemanticAsset/cac:Language,"Language of the resource. sdo:inLanguage exists but is not in the CodeMeta 4.0 context."
+adms,,,dct:conformsTo,none,Asset,Dataset,,,"Standard the resource conforms to. Key for an XML registry (tool implements standard). The official CodeMeta crosswalk maps sdo:encoding here, which is a different notion."
 adms,,,dcat:theme / dcat:themeTaxonomy,none,Asset,Dataset,,SemanticAsset/cva:Theme,
 adms,,,dct:spatial,none,Asset,Dataset,,SemanticAsset/cva:GeographicCoverage,
 adms,,,dct:temporal,none,Asset,Dataset,,SemanticAsset/cva:TimePeriod,

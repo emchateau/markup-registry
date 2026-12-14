@@ -26,3 +26,13 @@ et le projet adhère au [Semantic Versioning](https://semver.org/lang/fr/spec/v2
   pour le format XML du registre (`docs/report-codemeta-adms-convergence.md`).
 - Notice CodeMeta d'exemple pour les TEI XSLT Stylesheets
   (`samples/tei-stylesheets.codemeta.xml`).
+
+### Changed
+
+- Les termes schema.org sont préfixés par `sdo:` (au lieu de `schema:`) dans la table
+  de correspondance et le rapport (`docs/`), qui déclare désormais les préfixes utilisés.
+
+### Fixed
+
+- Statut ADMS : la liste de codes ADMS 1.0 n'est pas imposée par ADMS 2 ; DCAT-AP 3.0.1
+  impose le vocabulaire EU Distribution Status sur les distributions (`docs/`).
