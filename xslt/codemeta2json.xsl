@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Conversion d'une notice CodeMeta 4.0 XML (codemeta.rnc) en codemeta.json (JSON-LD compacté).
+  Conversion d'une notice CodeMeta 4.0 XML (codemeta.rng) en codemeta.json (JSON-LD compacté).
   Usage : java -jar saxon-he.jar -xsl:codemeta2json.xsl -s:notice.xml -o:codemeta.json
 -->
 <xsl:stylesheet version="3.0"
@@ -21,7 +21,7 @@
   <!-- Propriétés déclarées avec "@container": "@list" : toujours sérialisées en tableau. -->
   <xsl:variable name="list-props" as="xs:string*" select="'author', 'contributor'"/>
 
-  <!-- Propriétés de texte en langue naturelle (langLiteral dans codemeta.rnc). -->
+  <!-- Propriétés de texte en langue naturelle (langLiteral dans codemeta.rng). -->
   <xsl:variable name="lang-props" as="xs:string*"
     select="'address', 'alternateName', 'applicationCategory', 'applicationSubCategory',
             'citation', 'contactType', 'creditText', 'description', 'familyName',

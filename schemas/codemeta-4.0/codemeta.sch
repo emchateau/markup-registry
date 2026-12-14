@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- CodeMeta 4.0 en XML — règles complémentaires à codemeta.rnc -->
+<!-- CodeMeta 4.0 en XML — règles complémentaires à codemeta.rng -->
 <schema xmlns="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
   <ns prefix="cm" uri="urn:markup-registry:codemeta:4.0"/>
 

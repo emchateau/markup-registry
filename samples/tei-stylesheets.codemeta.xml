@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?xml-model href="../schemas/codemeta-4.0/codemeta.rnc" type="application/relax-ng-compact-syntax"?>
+<?xml-model href="../schemas/codemeta-4.0/codemeta.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
 <?xml-model href="../schemas/codemeta-4.0/codemeta.sch" type="application/xml" schematypens="http://purl.oclc.org/dsdl/schematron"?>
-<!-- Notice CodeMeta 4.0 en XML ; conversion en codemeta.json : schemas/codemeta-4.0/codemeta2json.xsl -->
+<!-- Notice CodeMeta 4.0 en XML ; conversion en codemeta.json : xslt/codemeta2json.xsl -->
 <SoftwareSourceCode xmlns="urn:markup-registry:codemeta:4.0" type="SoftwareApplication">
   <name>TEI XSLT Stylesheets</name>
   <description>A family of XSLT 3.0 stylesheets to transform TEI XML documents to various formats, including XHTML, LaTeX, XSL Formatting Objects, ePub, plain text, RDF, JSON; and to/from Word OOXML (docx) and OpenOffice (odt).</description>
