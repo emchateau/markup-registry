@@ -1,38 +1,54 @@
 # Changelog
 
-Toutes les modifications notables de ce projet sont consignées dans ce fichier.
+All notable changes to this project are documented in this file.
 
-Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
-et le projet adhère au [Semantic Versioning](https://semver.org/lang/fr/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
 ### Added
 
-- Schéma XML ADMS v1.01 (`schemas/ADMS_XML_Schema_v1.01/`).
-- Notice ADMS d'exemple pour TEI P5 (`samples/tei-p5.adms.xml`).
-- Schéma RELAX NG pour éditer des notices CodeMeta 4.0 en XML
-  (`schemas/codemeta-4.0/codemeta.rnc`, et `codemeta.rng` généré par trang).
-- Étiquettes de langue `xml:lang` (héritées, converties en `@language`) sur les
-  propriétés de texte en langue naturelle des notices CodeMeta.
-- Attribut `type` pour déclarer plusieurs types sur un nœud CodeMeta
-  (`"@type"` devient un tableau), avec un avertissement Schematron en cas de répétition.
-- Règles Schematron complémentaires (`schemas/codemeta-4.0/codemeta.sch`).
-- Conversion XSLT 3.0 de la notice XML en `codemeta.json`
-  (`schemas/codemeta-4.0/codemeta2json.xsl`).
-- Table de correspondance CodeMeta 4.0 ↔ ADMS 2 / DCAT 3 / DCAT-AP 3.0.1 / ADMS 1.01 XML
+- ADMS 1.01 XML Schema (`schemas/ADMS_XML_Schema_v1.01/`).
+- Sample ADMS record for TEI P5 (`samples/tei-p5.adms.xml`).
+- RELAX NG schema to edit CodeMeta 4.0 records in XML
+  (`schemas/codemeta-4.0/codemeta.rng`).
+- `xml:lang` language tags (inherited, converted to `@language`) on the
+  natural-language text properties of CodeMeta records.
+- `type` attribute to declare several types on a CodeMeta node (`"@type"` becomes
+  an array), with a Schematron warning on repeated types.
+- Additional Schematron rules (`schemas/codemeta-4.0/codemeta.sch`).
+- XSLT 3.0 conversion of a CodeMeta XML record to `codemeta.json`
+  (`xslt/codemeta2json.xsl`).
+- Crosswalk between CodeMeta 4.0, ADMS 2, DCAT 3, DCAT-AP 3.0.1 and ADMS 1.01 XML
   (`docs/crosswalk-codemeta-adms.csv`).
-- Rapport (en anglais) sur la convergence des modèles et proposition de stratégie
-  pour le format XML du registre (`docs/report-codemeta-adms-convergence.md`).
-- Notice CodeMeta d'exemple pour les TEI XSLT Stylesheets
+- Report on the convergence of the models, with the strategy for the registry XML
+  format and a description of its implementation: record structure, controlled
+  vocabularies, export rules and open decisions
+  (`docs/report-codemeta-adms-convergence.md`).
+- Sample CodeMeta record for the TEI XSLT Stylesheets
   (`samples/tei-stylesheets.codemeta.xml`).
+- RELAX NG schema of the registry editing format, common to ADMS and CodeMeta records,
+  with the CodeMeta and DCAT mapping of each element in its annotations
+  (`schemas/registry/registry.rng`).
+- Sample records in this format for TEI P5 and the TEI XSLT Stylesheets
+  (`samples/tei-p5.registry.xml`, `samples/tei-stylesheets.registry.xml`).
+- ADMS 1.0 controlled vocabularies in SKOS, through the Git submodule
+  `vocabularies/ADMS-AP` (repository SEMICeu/ADMS-AP, file `purl.org/ADMS_SKOS_v1.00.rdf`),
+  and an XSLT conversion of a SKOS file to a RELAX NG module (`xslt/skos2rng.xsl`),
+  which generates the `assetType`, `status`, `interoperabilityLevel` and
+  `representationTechnique` value lists of the schema
+  (`schemas/registry/adms-vocabularies.rng`).
+- XSLT exports of registry records to `codemeta.json` (`xslt/registry2codemeta.xsl`)
+  and to ADMS 2 / DCAT-AP 3.0.1 RDF/XML (`xslt/registry2dcat.xsl`).
+- Repository documentation (`README.md`).
 
 ### Changed
 
-- Les termes schema.org sont préfixés par `sdo:` (au lieu de `schema:`) dans la table
-  de correspondance et le rapport (`docs/`), qui déclare désormais les préfixes utilisés.
+- schema.org terms are prefixed with `sdo:` (instead of `schema:`) in the crosswalk
+  and the report (`docs/`), which now declares the prefixes it uses.
 
 ### Fixed
 
-- Statut ADMS : la liste de codes ADMS 1.0 n'est pas imposée par ADMS 2 ; DCAT-AP 3.0.1
-  impose le vocabulaire EU Distribution Status sur les distributions (`docs/`).
+- ADMS status: the ADMS 1.0 code list is not mandated by ADMS 2; DCAT-AP 3.0.1
+  requires the EU Distribution Status vocabulary on distributions (`docs/`).
