@@ -1,0 +1,29 @@
+/*
+ * Page header: the title.
+ *
+ *   <header class="report-header">
+ *     <h1>Title</h1>
+ *   </header>
+ *
+ * The header reuses the columns of the page grid (subgrid). On a wide screen,
+ * the title starts at the table of contents column.
+ */
+
+.report-header {
+  display: grid;
+  grid-template-columns: subgrid;
+  padding-block: 2rlh 2.5rlh;
+}
+
+.report-header h1 {
+  grid-column: text;
+  margin: 0;
+  font-size: var(--text-display);
+  line-height: 1.1;
+}
+
+@media (width >= 88rem) {
+  .report-header h1 {
+    grid-column: toc-start / text-end;
+  }
+}

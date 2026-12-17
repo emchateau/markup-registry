@@ -1,0 +1,128 @@
+/*
+ * Table of contents with a reading progress bar.
+ *
+ *   <nav class="toc" aria-labelledby="toc-title">
+ *     <h2 id="toc-title">Contents</h2>
+ *     <ol>
+ *       <li><a href="#summary">Summary</a>
+ *         <ol><li><a href="#scope">Scope</a></li></ol>
+ *       </li>
+ *     </ol>
+ *   </nav>
+ *
+ * Wide screen: a sticky left column, aligned with the first paragraph.
+ * A thin bar follows the reading of `.report-text` (scroll-driven animation,
+ * ignored by browsers that do not support it); on a narrow screen it runs
+ * along the top of the window.
+ */
+
+.toc {
+  margin-bottom: 2rlh;
+  font-size: var(--text-detail);
+  font-weight: var(--weight-light);
+  line-height: 1.5;
+}
+
+.toc h2 {
+  margin: 0 0 0.5rlh;
+  font-size: inherit;
+  font-weight: var(--weight-strong);
+  line-height: inherit;
+  letter-spacing: 0;
+}
+
+.toc li {
+  margin-top: 0.5em;
+}
+
+.toc ol ol {
+  padding-left: calc(var(--marker-w) + 0.5rem);
+  font-size: 0.85em;
+}
+
+.toc ol ol li {
+  margin-top: 0.25em;
+}
+
+.toc a {
+  display: block;
+  text-decoration: none;
+}
+
+.toc ol ol a {
+  color: var(--color-muted);
+}
+
+.toc a:hover {
+  text-decoration: underline;
+}
+
+@media (width >= 88rem) {
+  .toc {
+    position: sticky;
+    top: 2rlh;
+    align-self: start;
+    max-height: calc(100svh - 4rlh);
+    overflow-y: auto;
+    margin-top: 2.5rlh; /* the first h2 (1.5rlh) and its margin (1rlh) */
+    padding-left: 1rem;
+  }
+}
+
+/* Reading progress */
+
+@property --progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes progress {
+  to {
+    --progress: 1;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .report {
+    timeline-scope: --reading;
+  }
+
+  .report-text {
+    view-timeline: --reading block;
+  }
+
+  .toc::after {
+    content: "";
+    position: fixed;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--color-ink);
+    transform: scaleX(var(--progress));
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: --reading;
+    animation-range: contain;
+  }
+
+  @media (width >= 88rem) {
+    .toc::before,
+    .toc::after {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 1px;
+      height: auto;
+    }
+
+    .toc::before {
+      content: "";
+      background: var(--color-rule);
+    }
+
+    .toc::after {
+      transform: scaleY(var(--progress));
+      transform-origin: top;
+    }
+  }
+}

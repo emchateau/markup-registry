@@ -1,0 +1,84 @@
+/*
+ * Page structure: the main content fills the window height, so that the
+ * footer stays at the bottom of short pages.
+ */
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+main {
+  flex-grow: 1;
+}
+
+/*
+ * Page grid.
+ *
+ *   <main class="report">
+ *     <header class="report-header">…</header>
+ *     <div class="report-lead">…</div>     what precedes the first section (optional)
+ *     <nav class="toc">…</nav>
+ *     <div class="report-text">…</div>
+ *   </main>
+ *
+ * Named columns:
+ *   narrow screen : text
+ *   wide screen   : toc | text, with an empty column of the same width on the
+ *                   right to keep the text centred
+ */
+
+.report {
+  display: grid;
+  grid-template-columns:
+    [full-start] var(--page-margin)
+    [text-start] minmax(0, var(--measure)) [text-end]
+    var(--page-margin) [full-end];
+  justify-content: center;
+}
+
+.report > * {
+  grid-column: text;
+}
+
+.report > .report-header {
+  grid-column: full;
+}
+
+@media (width >= 88rem) {
+  .report {
+    grid-template-columns:
+      [full-start] var(--page-margin)
+      [toc-start] var(--toc-width) [toc-end] var(--gutter)
+      [text-start] minmax(0, var(--measure)) [text-end] var(--gutter)
+      var(--toc-width)
+      var(--page-margin) [full-end];
+  }
+
+  .report > .toc {
+    grid-column: toc;
+    grid-row: 2;
+  }
+
+  /* After a lead, the table of contents starts level with the text */
+  .report > .report-lead + .toc {
+    grid-row: 3;
+  }
+}
+
+.report-lead {
+  margin-bottom: 1.5rlh;
+}
+
+.report-lead > :last-child {
+  margin-bottom: 0;
+}
+
+.report-text {
+  padding-bottom: 4rlh;
+}
+
+.report-text > :first-child {
+  margin-top: 0;
+}

@@ -1,0 +1,49 @@
+/*
+ * Schema reference: an index of the elements, then one section per element.
+ *
+ *   <nav class="element-index" aria-label="Elements"><a>…</a> …</nav>
+ *   <section class="element">
+ *     <h3><code>name</code></h3>
+ *     <p>Definition</p>
+ *     <dl><dt>CodeMeta</dt><dd>…</dd> …</dl>
+ *   </section>
+ */
+
+.element-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rlh 0.75rem;
+  margin-bottom: 2rlh;
+  font-family: var(--font-mono);
+  font-size: var(--text-detail);
+}
+
+.element {
+  padding-top: 0.5rlh;
+  border-top: 1px solid var(--color-rule);
+}
+
+.element h3 {
+  margin-top: 0.5rlh;
+}
+
+.element dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 1rem;
+  font-size: var(--text-detail);
+}
+
+.element dt {
+  font-weight: var(--weight-light);
+  color: var(--color-muted);
+}
+
+.element dd {
+  margin: 0;
+}
+
+.element dd ul {
+  margin: 0;
+  padding-left: 1.5em;
+}

@@ -1,0 +1,165 @@
+/* HTML elements: minimal reset, typography and vertical rhythm. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 100%;
+  font-weight: var(--weight-text);
+  line-height: 1.6;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (width >= 48rem) {
+  html {
+    font-size: 106.25%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+::selection {
+  color: var(--color-bg);
+  background: var(--color-ink);
+}
+
+/* Headings */
+
+h1,
+h2,
+h3 {
+  margin: 1.5rlh 0 0.5rlh;
+  font-weight: var(--weight-strong);
+  text-wrap: balance;
+}
+
+h1,
+h2 {
+  font-size: var(--text-title);
+  line-height: 1.5rlh;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 2.5rlh 0 1rlh;
+}
+
+h3 {
+  font-size: var(--text-title-sm);
+  line-height: 1rlh;
+}
+
+[id] {
+  scroll-margin-top: 2rlh;
+}
+
+/* Text blocks */
+
+p,
+ul,
+ol,
+dl,
+pre,
+table {
+  margin: 0 0 1rlh;
+}
+
+p {
+  hyphens: auto;
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  padding-left: 2em;
+}
+
+/* List items: a small rectangle of ink */
+ul > li {
+  list-style: none;
+}
+
+ul > li::before {
+  content: "";
+  display: inline-block;
+  width: var(--marker-w);
+  height: var(--marker-h);
+  margin: 0 calc(2em - var(--marker-w)) 0 -2em;
+  vertical-align: middle;
+  background: currentColor;
+}
+
+li > :is(ul, ol) {
+  margin-bottom: 0;
+}
+
+/* Navigation lists: no marker, no indent */
+nav :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav li::before {
+  content: none;
+}
+
+/* Running text */
+
+a {
+  color: inherit;
+  text-decoration-thickness: max(0.75px, 0.0625em);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.1em;
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+strong {
+  font-weight: var(--weight-strong);
+}
+
+em {
+  font-weight: var(--weight-light);
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+/* No hyphenation inside identifiers */
+code {
+  hyphens: manual;
+}
+
+pre {
+  padding: 0.5rlh 1rem;
+  overflow-x: auto;
+  line-height: 1rlh;
+  background: var(--color-tint);
+}

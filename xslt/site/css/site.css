@@ -1,0 +1,26 @@
+/*
+ * Documentation site — entry point.
+ *
+ * The modules are adapted from the Template CSS library (Emmanuel
+ * Château-Dutier, commit a120443), keeping only the rules this site uses.
+ * Each layer overrides the previous ones, whatever the specificity:
+ *   tokens      custom properties
+ *   base        HTML elements
+ *   layout      page structure and grid
+ *   components  site header, page header, table of contents, tables,
+ *               site footer, schema reference
+ */
+
+@layer tokens, base, layout, components;
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap");
+
+@import url("tokens.css") layer(tokens);
+@import url("base.css") layer(base);
+@import url("layout.css") layer(layout);
+@import url("site-header.css") layer(components);
+@import url("report-header.css") layer(components);
+@import url("toc.css") layer(components);
+@import url("tables.css") layer(components);
+@import url("site-footer.css") layer(components);
+@import url("schema.css") layer(components);

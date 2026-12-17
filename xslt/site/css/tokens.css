@@ -1,0 +1,54 @@
+/*
+ * Design tokens.
+ *
+ * Colour: one ink, and its shades mixed with the background.
+ * Vertical rhythm: the unit is `rlh`, the line height of the root element;
+ * every vertical margin is a multiple of 0.5rlh.
+ */
+
+:root {
+  /* Fonts */
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --weight-light: 300;
+  --weight-text: 400;
+  --weight-strong: 600;
+
+  /* Type scale */
+  --text-detail: 0.875rem;
+  --text-lg: 1.25rem;
+  --text-title-sm: 1.375rem;
+  --text-title: 2rem;
+  --text-display: clamp(2.25rem, 1.5rem + 3vw, 3rem);
+
+  /* Colours: light or dark, following the system setting, unless the
+     theme toggle sets `data-theme` (see below). */
+  color-scheme: light dark;
+  --color-ink: light-dark(#000443, #e6e5f2);
+  --color-bg: light-dark(#ffffff, #0b0c22);
+  --color-rule: light-dark(#e0dddb, #2a2b45);
+  --color-muted: color-mix(in srgb, var(--color-ink) 60%, var(--color-bg));
+  --color-tint: color-mix(in srgb, var(--color-ink) 7%, var(--color-bg));
+
+  /* Square marker of list items and of the table of contents */
+  --marker-w: 11px;
+  --marker-h: 7.08px;
+
+  /* Layout */
+  --measure: 44rem;
+  --toc-width: 13rem;
+  --gutter: 3rem;
+  --page-margin: clamp(1rem, 4vw, 3rem);
+  --page-width: calc(var(--measure) + 2 * (var(--toc-width) + var(--gutter) + var(--page-margin)));
+  --site-header-height: 3rlh;
+}
+
+/* Theme chosen with the toggle of the site header (js/theme.js) */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

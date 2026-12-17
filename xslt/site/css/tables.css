@@ -1,0 +1,65 @@
+/*
+ * Tables.
+ *
+ * A rule of ink under the header and under the last row, light rules between
+ * the rows. Header cells in <thead>.
+ *
+ * A wide table scrolls horizontally in its wrapper, its first column staying
+ * in place:
+ *   <div class="table-scroll" role="region" aria-label="…" tabindex="0">…</div>
+ */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-detail);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+th,
+td {
+  padding: 0.25rlh 1rem 0.25rlh 0;
+  border-bottom: 1px solid var(--color-rule);
+  font-weight: inherit;
+  text-align: left;
+  vertical-align: top;
+}
+
+:is(th, td):last-child {
+  padding-right: 0;
+}
+
+:is(th, td):first-child {
+  white-space: nowrap;
+}
+
+thead th {
+  border-bottom-color: var(--color-ink);
+  font-weight: var(--weight-strong);
+  vertical-align: bottom;
+}
+
+tbody tr:last-child > * {
+  border-bottom-color: var(--color-ink);
+}
+
+/* Horizontal scrolling */
+
+.table-scroll {
+  margin: 1.5rlh 0;
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+
+.table-scroll :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-bg);
+}

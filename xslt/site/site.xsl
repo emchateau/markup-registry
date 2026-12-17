@@ -21,18 +21,30 @@
   xmlns="http://www.w3.org/1999/xhtml"
   exclude-result-prefixes="#all">
 
-  <xsl:output name="html" method="html" html-version="5" encoding="UTF-8"/>
+  <xsl:output name="html" method="html" html-version="5" encoding="UTF-8" include-content-type="no"/>
   <xsl:output name="text" method="text" encoding="UTF-8"/>
 
   <xsl:param name="out" as="xs:string" select="resolve-uri('../../_site/', static-base-uri())"/>
 
   <xsl:variable name="root" select="resolve-uri('../../', static-base-uri())"/>
+  <xsl:variable name="build-time" select="adjust-dateTime-to-timezone(current-dateTime(), xs:dayTimeDuration('PT0H'))"/>
   <xsl:variable name="docs" select="collection($root || 'docs/?select=*.xhtml')"/>
   <xsl:variable name="samples" select="collection($root || 'samples/?select=*.registry.xml')"/>
   <xsl:variable name="software-kinds" select="('software', 'application', 'webApplication', 'webApi')"/>
 
+  <xsl:variable name="repository" select="'https://github.com/emchateau/markup-registry'"/>
+
+  <!-- Latest released version, from the first version heading of the CHANGELOG -->
+  <xsl:variable name="version" select="replace(unparsed-text-lines($root || 'CHANGELOG.md')[matches(., '^## \[\d')][1], '^## \[([^\]]+)\].*$', '$1')"/>
+
+  <xsl:variable name="project-links" as="map(xs:string, xs:string)*" select="
+      map {'href': $repository, 'label': 'Source repository'},
+      map {'href': $repository || '/releases', 'label': 'Releases'},
+      map {'href': $repository || '/blob/main/CHANGELOG.md', 'label': 'Changelog'},
+      map {'href': $repository || '/blob/main/ROADMAP.md', 'label': 'Roadmap'},
+      map {'href': $repository || '/issues', 'label': 'Issues'}"/>
+
   <xsl:variable name="nav" as="map(xs:string, xs:string)*" select="
-      map {'href': 'index.html', 'label': 'Home'},
       map {'href': 'format-rationale.html', 'label': 'Rationale'},
       map {'href': 'report-codemeta-adms-convergence.html', 'label': 'Report'},
       map {'href': 'schema.html', 'label': 'Schema'},
@@ -52,9 +64,15 @@
     <xsl:call-template name="schema-page"/>
     <xsl:call-template name="samples-page"/>
     <xsl:call-template name="crosswalk-page"/>
+    <xsl:for-each select="('site', 'tokens', 'base', 'layout', 'site-header', 'report-header', 'toc', 'tables', 'site-footer', 'schema')">
+      <xsl:call-template name="copy">
+        <xsl:with-param name="from" select="resolve-uri('css/' || . || '.css', static-base-uri())"/>
+        <xsl:with-param name="to" select="'css/' || . || '.css'"/>
+      </xsl:call-template>
+    </xsl:for-each>
     <xsl:call-template name="copy">
-      <xsl:with-param name="from" select="resolve-uri('site.css', static-base-uri())"/>
-      <xsl:with-param name="to" select="'site.css'"/>
+      <xsl:with-param name="from" select="resolve-uri('js/theme.js', static-base-uri())"/>
+      <xsl:with-param name="to" select="'js/theme.js'"/>
     </xsl:call-template>
     <xsl:call-template name="copy">
       <xsl:with-param name="from" select="$root || 'docs/crosswalk-codemeta-adms.csv'"/>
@@ -62,42 +80,114 @@
     </xsl:call-template>
   </xsl:template>
 
-  <!-- Layout -->
+  <!--
+    Layout, with the markup of the Template CSS library: site header, then a report
+    grid with the title, a table of contents for long pages, and the text.
+  -->
 
   <xsl:template name="write-page">
     <xsl:param name="name" as="xs:string"/>
     <xsl:param name="title" as="xs:string"/>
-    <xsl:param name="content" as="node()*"/>
+    <xsl:param name="content" as="document-node()"/>
+    <xsl:variable name="h1" select="$content/h:h1[1]"/>
     <xsl:result-document href="{$out || $name}" format="html">
       <html lang="en">
         <head>
           <meta charset="UTF-8"/>
           <meta name="viewport" content="width=device-width, initial-scale=1"/>
+          <meta name="description" content="{f:description($content)}"/>
           <title>
             <xsl:value-of select="$title"/>
             <xsl:if test="$name ne 'index.html'"> — Markup registry</xsl:if>
           </title>
-          <link rel="stylesheet" href="site.css"/>
+          <script src="js/theme.js"></script>
+          <link rel="stylesheet" href="css/site.css"/>
         </head>
         <body>
-          <header>
-            <a class="site" href="index.html">Markup registry</a>
-            <nav>
-              <xsl:for-each select="$nav">
-                <a href="{?href}">
-                  <xsl:if test="?href eq $name">
-                    <xsl:attribute name="aria-current" select="'page'"/>
-                  </xsl:if>
-                  <xsl:value-of select="?label"/>
-                </a>
-              </xsl:for-each>
+          <a class="skip" href="#main">Skip to content</a>
+          <header class="site-header">
+            <a class="site-name" href="index.html">
+              <xsl:if test="$name eq 'index.html'">
+                <xsl:attribute name="aria-current" select="'page'"/>
+              </xsl:if>
+              <xsl:text>Markup registry</xsl:text>
+            </a>
+            <nav aria-label="Site">
+              <ul>
+                <xsl:for-each select="$nav">
+                  <li>
+                    <a href="{?href}">
+                      <xsl:if test="?href eq $name">
+                        <xsl:attribute name="aria-current" select="'page'"/>
+                      </xsl:if>
+                      <xsl:value-of select="?label"/>
+                    </a>
+                  </li>
+                </xsl:for-each>
+                <!-- Contrast icon: a half-filled disc; its filled half turns over in dark mode -->
+                <li hidden="">
+                  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Dark theme" title="Dark theme">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                      <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+                      <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>
+                    </svg>
+                  </button>
+                </li>
+              </ul>
             </nav>
           </header>
-          <main>
-            <xsl:sequence select="$content"/>
+          <main id="main" class="report">
+            <header class="report-header">
+              <xsl:sequence select="$h1"/>
+            </header>
+            <xsl:choose>
+              <!--
+                Long page: what precedes the first section goes in a lead block, so that
+                the table of contents starts level with the first section.
+              -->
+              <xsl:when test="count($content/h:h2) ge 4">
+                <xsl:variable name="first-h2" select="$content/h:h2[1]"/>
+                <xsl:variable name="lead" select="$first-h2/preceding-sibling::node() except $h1"/>
+                <xsl:if test="$lead/self::*">
+                  <div class="report-lead">
+                    <xsl:sequence select="$lead"/>
+                  </div>
+                </xsl:if>
+                <xsl:call-template name="toc">
+                  <xsl:with-param name="headings" select="$content/(h:h2, h:h3)"/>
+                </xsl:call-template>
+                <div class="report-text">
+                  <xsl:sequence select="$first-h2, $first-h2/following-sibling::node()"/>
+                </div>
+              </xsl:when>
+              <xsl:otherwise>
+                <div class="report-text">
+                  <xsl:sequence select="$content/node() except $h1"/>
+                </div>
+              </xsl:otherwise>
+            </xsl:choose>
           </main>
-          <footer>
-            <p>Built with XSLT from <a href="https://github.com/emchateau/markup-registry">emchateau/markup-registry</a>.</p>
+          <footer class="site-footer">
+            <div class="site-footer-about">
+              <p class="site-name">Markup registry</p>
+              <p>An XML format for a curated registry of markup languages, standards and software.</p>
+            </div>
+            <nav aria-label="Project">
+              <ul>
+                <xsl:for-each select="$project-links">
+                  <li><a href="{?href}"><xsl:value-of select="?label"/></a></li>
+                </xsl:for-each>
+              </ul>
+            </nav>
+            <p class="site-footer-build">
+              <xsl:text>Version </xsl:text>
+              <xsl:value-of select="$version"/>
+              <xsl:text>. Built with XSLT on </xsl:text>
+              <time datetime="{format-dateTime($build-time, '[Y0001]-[M01]-[D01]T[H01]:[m01]Z')}">
+                <xsl:value-of select="format-dateTime($build-time, '[D] [MNn] [Y], [H01]:[m01] UTC', 'en', (), ())"/>
+              </time>
+              <xsl:text>.</xsl:text>
+            </p>
           </footer>
         </body>
       </html>
@@ -118,6 +208,14 @@
     <xsl:sequence select="replace(tokenize(base-uri($doc), '/')[last()], '\..*$', '')"/>
   </xsl:function>
 
+  <!-- Page description: the first paragraph, cut at a word before 160 characters -->
+  <xsl:function name="f:description" as="xs:string">
+    <xsl:param name="content" as="node()*"/>
+    <xsl:variable name="text" select="normalize-space(($content/descendant-or-self::h:p)[1])"/>
+    <xsl:sequence select="if (string-length($text) le 160) then $text
+                          else replace(substring($text, 1, 157), '\s+\S*$', '') || '…'"/>
+  </xsl:function>
+
   <!-- Documents: copied, with links to other documents pointing to their pages -->
 
   <xsl:mode name="doc" on-no-match="shallow-copy"/>
@@ -126,27 +224,41 @@
     <xsl:attribute name="href" select="replace(., '\.xhtml', '.html')"/>
   </xsl:template>
 
-  <!-- A table of contents after the title of long documents -->
-  <xsl:template match="h:h1[count(../h:h2) ge 4]" mode="doc">
-    <xsl:next-match/>
-    <nav class="toc">
-      <h2>Contents</h2>
-      <ul>
-        <xsl:for-each select="../h:h2">
-          <xsl:variable name="h2" select="."/>
+  <!-- Column headers, and code blocks reachable with the keyboard when they scroll -->
+  <xsl:template match="h:thead/h:tr/h:th[not(@scope)]" mode="doc">
+    <th scope="col"><xsl:apply-templates select="@*, node()" mode="doc"/></th>
+  </xsl:template>
+
+  <xsl:template match="h:table" mode="doc">
+    <div class="table-scroll" role="region" tabindex="0"
+         aria-label="Table: {preceding-sibling::*[matches(local-name(), '^h[1-6]$')][1]}">
+      <xsl:next-match/>
+    </div>
+  </xsl:template>
+
+  <xsl:template match="h:pre[not(@tabindex)]" mode="doc">
+    <pre tabindex="0"><xsl:apply-templates select="@*, node()" mode="doc"/></pre>
+  </xsl:template>
+
+  <!-- Table of contents: the h2 headings, with their h3 headings -->
+  <xsl:template name="toc">
+    <xsl:param name="headings" as="element()*"/>
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 id="toc-title">Contents</h2>
+      <ol>
+        <xsl:for-each-group select="$headings" group-starting-with="h:h2">
           <li>
             <a href="#{@id}"><xsl:value-of select="."/></a>
-            <xsl:variable name="h3" select="following-sibling::h:h3[preceding-sibling::h:h2[1] is $h2]"/>
-            <xsl:if test="$h3">
-              <ul>
-                <xsl:for-each select="$h3">
+            <xsl:if test="current-group()/self::h:h3">
+              <ol>
+                <xsl:for-each select="current-group()/self::h:h3">
                   <li><a href="#{@id}"><xsl:value-of select="."/></a></li>
                 </xsl:for-each>
-              </ul>
+              </ol>
             </xsl:if>
           </li>
-        </xsl:for-each>
-      </ul>
+        </xsl:for-each-group>
+      </ol>
     </nav>
   </xsl:template>
 
@@ -191,7 +303,7 @@
       <xsl:with-param name="content">
         <h1>Schema reference</h1>
         <p>Generated from <code>schemas/registry/registry.rng</code>. Namespace: <code><xsl:value-of select="$grammar/rng:grammar/@ns"/></code>. A record is a <a href="#resource"><code>resource</code></a> or a whole <a href="#registry"><code>registry</code></a>. Each element gives its definition, then the term it becomes in the CodeMeta and DCAT exports.</p>
-        <nav class="index">
+        <nav class="element-index" aria-label="Elements">
           <xsl:for-each select="$sorted">
             <a href="#{@name}"><xsl:value-of select="f:label(.)"/></a>
             <xsl:text> </xsl:text>
@@ -277,7 +389,7 @@
         <p><a href="{a:documentation}"><xsl:value-of select="a:documentation"/></a></p>
       </xsl:if>
       <table>
-        <thead><tr><th>Value</th><th>Definition</th></tr></thead>
+        <thead><tr><th scope="col">Value</th><th scope="col">Definition</th></tr></thead>
         <tbody>
           <xsl:for-each select="rng:choice/rng:value">
             <tr>
@@ -384,7 +496,7 @@
                 <a href="{$base}.codemeta.json">CodeMeta (JSON-LD)</a>
               </xsl:if>
             </p>
-            <pre><code><xsl:value-of select="unparsed-text(base-uri(.))"/></code></pre>
+            <pre tabindex="0"><code><xsl:value-of select="unparsed-text(base-uri(.))"/></code></pre>
           </section>
         </xsl:for-each>
       </xsl:with-param>
@@ -415,10 +527,10 @@
       <xsl:with-param name="content">
         <h1>Crosswalk</h1>
         <p>CodeMeta 4.0, ADMS 2 / DCAT 3, DCAT-AP 3.0.1 and ADMS 1.01 XML, term by term (<a href="crosswalk-codemeta-adms.csv">CSV</a>).</p>
-        <div class="wide">
+        <div class="table-scroll" role="region" aria-label="Crosswalk table" tabindex="0">
           <table>
             <thead>
-              <tr><xsl:for-each select="f:csv($rows[1])"><th><xsl:value-of select="."/></th></xsl:for-each></tr>
+              <tr><xsl:for-each select="f:csv($rows[1])"><th scope="col"><xsl:value-of select="."/></th></xsl:for-each></tr>
             </thead>
             <tbody>
               <xsl:for-each select="$rows[position() gt 1]">

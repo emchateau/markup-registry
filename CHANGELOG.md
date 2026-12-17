@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Committee (`docs/format-rationale.xhtml`).
 - Documentation site built with XSLT (`xslt/site/`): the documents, a schema reference
   generated from the RELAX NG schema, the sample records with their exports, and the
-  crosswalk. A GitHub Actions workflow validates the samples and publishes the site on
-  GitHub Pages.
+  crosswalk, styled with modules of the Template CSS library (`xslt/site/css/`). A GitHub
+  Actions workflow validates the samples and publishes the site on GitHub Pages.
+- Light and dark theme toggle in the site menu, which remembers the reader’s choice.
 
 ### Changed
 
