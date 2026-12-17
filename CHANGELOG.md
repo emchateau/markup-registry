@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-17
+
 ### Added
 
 - ADMS 1.01 XML Schema (`schemas/ADMS_XML_Schema_v1.01/`).
@@ -52,3 +54,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - ADMS status: the ADMS 1.0 code list is not mandated by ADMS 2; DCAT-AP 3.0.1
   requires the EU Distribution Status vocabulary on distributions (`docs/`).
+
+[Unreleased]: https://github.com/emchateau/markup-registry/compare/v0.1.0-beta.1...HEAD
+[0.1.0-beta.1]: https://github.com/emchateau/markup-registry/releases/tag/v0.1.0-beta.1
