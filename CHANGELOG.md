@@ -11,7 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Roadmap (`ROADMAP.md`).
 - Rationale of the format and its directions, for the IOXML Outreach and Activity
-  Committee (`docs/format-rationale.md`).
+  Committee (`docs/format-rationale.xhtml`).
+- Documentation site built with XSLT (`xslt/site/`): the documents, a schema reference
+  generated from the RELAX NG schema, the sample records with their exports, and the
+  crosswalk. A GitHub Actions workflow validates the samples and publishes the site on
+  GitHub Pages.
+
+### Changed
+
+- The documentation in `docs/` is written in XHTML 5 instead of Markdown.
 
 ## [0.1.0-beta.1] - 2026-12-17
 

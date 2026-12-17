@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+<title>The markup registry format: rationale and directions</title>
+</head>
+<body>
+<h1 id="the-markup-registry-format-rationale-and-directions">The markup registry format: rationale and directions</h1>
+<p>XML applications span a very wide range of domains, yet no directory lists them, and some standards are becoming hard to find. The registry catalogues them to show that XML remains in active use and well suited to many fields, countering claims that it is obsolete. It also identifies abandoned or at-risk projects, so that users can be pointed to archived resources and the international XML organization can organise their transfer and stewardship.</p>
+<h3 id="audience">Audience</h3>
+<p>The registry addresses XML users and the wider technical community, with pathways by context of use (AI, minimal computing, low tech…) and learning paths to reach new audiences. It also addresses data consumers: well-established metadata standards and an open data exposure let other projects, from Wikimedia to AI agents, harvest it automatically, which builds its visibility and authority.</p>
+<h2 id="why-a-format-of-our-own">Why a format of our own</h2>
+<p>The registry describes two kinds of things that no single standard covers well: <strong>standards and languages</strong> (<a href="https://tei-c.org/">TEI</a>, <a href="https://docs.oasis-open.org/ubl/">UBL</a>, <a href="https://s1000d.org/">S1000D</a>…) and <strong>software</strong> (processors, editors, libraries). Their metadata are best known in two families of standards:</p>
+<ul>
+<li><strong><a href="https://semiceu.github.io/ADMS/releases/2.00/">ADMS</a> and <a href="https://www.w3.org/TR/vocab-dcat-3/">DCAT</a></strong>, used by <a href="https://interoperable-europe.ec.europa.eu/">Interoperable Europe</a> and by data portals, describe semantic assets: schemas, vocabularies, specifications. They say which standard a resource conforms to, which schema language it uses, its versions and its distributions. They say nothing about software.</li>
+<li><strong><a href="https://codemeta.github.io/">CodeMeta</a></strong>, used by <a href="https://www.softwareheritage.org/">Software Heritage</a> and in research-software initiatives such as <a href="https://faircore4eosc.eu/">FAIRCORE4EOSC</a>, describes software: repositories, dependencies, programming languages, development status. It has no notion of conformance to a standard or of schema language.</li>
+</ul>
+<p>Rather than choosing one and losing half of what we need, we edit records in a single XML format and <strong>generate</strong> both: ADMS 2 / <a href="https://semiceu.github.io/DCAT-AP/releases/3.0.1/">DCAT-AP</a> RDF for the whole registry, and <code>codemeta.json</code> for software. Every element maps to an existing term of these standards; we create no new RDF vocabulary. A detailed comparison of the two models is in the <a href="report-codemeta-adms-convergence.xhtml">convergence report</a>.</p>
+<p>The registry is also a showcase of XML technologies at work: a <a href="https://relaxng.org/">RELAX NG</a> schema guides editors with validation and context-sensitive completion, <a href="https://www.w3.org/TR/xslt-30/">XSLT</a> turns the same records into <a href="https://www.w3.org/TR/rdf11-concepts/">RDF</a>, <a href="https://www.w3.org/TR/json-ld11/">JSON-LD</a> and web pages, and <a href="https://www.w3.org/TR/skos-reference/">SKOS</a> vocabularies are compiled into the schema. Along the way, the format gives ADMS 2 the XML serialisation it lacks.</p>
+<h2 id="how-a-record-is-organised">How a record is organised</h2>
+<ul>
+<li><strong>Three levels, as in ADMS:</strong> the registry, its resources, and their distributions (files, access points). A schema published in RELAX NG and in <a href="https://www.w3.org/TR/xmlschema11-1/">XSD</a> is one resource with two distributions.</li>
+<li><strong>A <code>@kind</code> attribute</strong> says what the resource is: <code>markupLanguage</code>, <code>specification</code>, <code>software</code>, <code>application</code>, <code>webApplication</code>, <code>webApi</code>. The CodeMeta software properties are grouped in a <code>software</code> element, offered only for software.</li>
+<li><strong>Simple, memorable names</strong> in lowerCamelCase, taken from <a href="https://schema.org/">schema.org</a> / CodeMeta when they exist (<code>name</code>, <code>author</code>, <code>license</code>), otherwise from ADMS / DCAT (<code>conformsTo</code>, <code>status</code>).</li>
+<li><strong>Controlled vocabularies in SKOS.</strong> Statuses, asset types, interoperability levels and schema languages come from the ADMS vocabularies; development status from <a href="https://www.repostatus.org/">repostatus.org</a>. A record holds a short code (<code>Completed</code>, <code>active</code>); the exports write the full IRI.</li>
+<li><strong>A <code>record</code> section</strong> describes the record itself: who wrote it, under which licence, and a dated history of changes. This is the starting point for the curation layer below.</li>
+</ul>
+<p>The sample record for TEI P5, with its distributions and record history, is about fifty lines of XML.</p>
+<h2 id="directions">Directions</h2>
+<ol type="1">
+<li><strong>Curation layer.</strong> The registry’s value lies in assessing projects: active, unmaintained, replaced by another, obsolete. These assessments should be dated, attributed to an editor, and kept as a history. The <code>record</code> section already records dated changes and their authors; we propose to add explicit assessments (status, successor, recommendation), exported with <a href="https://www.w3.org/TR/prov-o/">PROV-O</a> and <code>dcat:CatalogRecord</code>.</li>
+<li><strong>Classification.</strong> The functional classification drafted by the committee will be published as a SKOS vocabulary with its own IRIs, and used through the <code>theme</code> element. The <a href="https://vocabularies.unesco.org/">UNESCO Thesaurus</a>, also in SKOS, can index subject domains in the same way; <a href="https://www.oecd.org/en/about/projects/frascati-manual-development.html">FORD</a> or <a href="https://tadirah.info/">TaDiRAH</a> could be added for research fields.</li>
+<li><strong>Data exposure.</strong> The registry can be published as DCAT-AP (catalogues, Interoperable Europe), as <code>codemeta.json</code> (software archives), and later as schema.org JSON-LD embedded in its web pages, which search engines and AI agents read. An <a href="https://modelcontextprotocol.io/">MCP</a> server could serve the same XML records.</li>
+</ol>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# Validates the sample records, builds the documentation site with XSLT and
+# publishes it on GitHub Pages (Settings > Pages > Source: GitHub Actions).
+name: Documentation site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  MAVEN: https://repo1.maven.org/maven2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download Saxon HE and jing
+        run: |
+          mkdir -p lib && cd lib
+          curl -sSfLO "$MAVEN/net/sf/saxon/Saxon-HE/12.5/Saxon-HE-12.5.jar"
+          curl -sSfLO "$MAVEN/org/xmlresolver/xmlresolver/5.2.2/xmlresolver-5.2.2.jar"
+          curl -sSfLO "$MAVEN/org/xmlresolver/xmlresolver/5.2.2/xmlresolver-5.2.2-data.jar"
+          curl -sSfLO "$MAVEN/org/relaxng/jing/20220510/jing-20220510.jar"
+
+      - name: Validate the sample records
+        run: java -jar lib/jing-20220510.jar schemas/registry/registry.rng samples/*.registry.xml
+
+      - name: Build the site
+        run: java -cp "lib/*" net.sf.saxon.Transform -xsl:xslt/site/site.xsl -it
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,817 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+<title>CodeMeta and ADMS: model convergence for the XML standards and tools registry</title>
+</head>
+<body>
+<h1 id="codemeta-and-adms-model-convergence-for-the-xml-standards-and-tools-registry">CodeMeta and ADMS: model convergence for the XML standards and tools registry</h1>
+<p><em>Analysis and proposal — December 2026</em></p>
+<h2 id="summary">Summary</h2>
+<p>The registry has to describe quite different resources: computing standards, XML-based languages and specifications, and the software and applications that work with them. Two metadata models are good candidates for this.</p>
+<ul>
+<li><strong>CodeMeta 4.0</strong> is a schema.org-based vocabulary for software, published as JSON-LD (<code>codemeta.json</code>).</li>
+<li><strong>ADMS 2.00</strong> is a minimal vocabulary for “semantic assets” (schemas, code lists, ontologies…), meant to be used inside a DCAT profile and published as RDF.</li>
+</ul>
+<p>Comparing them, four things stand out.</p>
+<ol type="1">
+<li><strong>They share a descriptive core.</strong> Of the 78 CodeMeta properties, 32 have an exact or close equivalent in ADMS 2 / DCAT 3, mostly through Dublin Core terms (<code>title</code>, <code>description</code>, <code>dates</code>, <code>keywords</code>, <code>licence</code>, <code>publisher</code>, <code>creator</code>, <code>version</code>).</li>
+<li><strong>Their structures differ.</strong> CodeMeta puts everything about a piece of software on a single node. ADMS and DCAT separate the asset (the work) from its distributions (files or access points) and from the repository that catalogues it, so download URLs, file formats and licences belong to the distribution.</li>
+<li><strong>Each covers what the other lacks.</strong> CodeMeta cannot say which standard a resource conforms to, which schema language it is written in, what language it is in, nor give a structured identifier or link versions together — precisely what a registry of XML standards needs. DCAT and ADMS, for their part, know nothing about software: source repositories, dependencies, runtime requirements, programming languages.</li>
+<li><strong>They type resources differently.</strong> In CodeMeta the RDF class (<code>@type</code>) says what a resource is and which properties apply. ADMS keeps one structure for every kind of asset and gives the kind as a value from a controlled vocabulary (<code>dct:type</code>).</li>
+</ol>
+<p>We therefore propose a single XML editing format for the whole registry. It follows the ADMS/DCAT layers (registry, resource, distributions) and uses one generic resource record, whose kind comes from a controlled vocabulary. The software-specific properties of CodeMeta form a separate block, used only for software. Two exports are generated from the XML: <code>codemeta.json</code> for software, and DCAT-AP-compatible RDF for the whole registry. No new RDF vocabulary is needed, since every XML element maps to an existing term.</p>
+<p>This proposal is now implemented as a RELAX NG schema and two XSLT exports, described in section 7. The full term-by-term mapping is in <a href="crosswalk-codemeta-adms.csv"><code>crosswalk-codemeta-adms.csv</code></a>.</p>
+<h2 id="1-scope-and-sources">1. Scope and sources</h2>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Version used</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CodeMeta</td>
+<td>4.0, released 29 September 2026 (context <code>https://w3id.org/codemeta/4.0</code>)</td>
+<td>Current release</td>
+</tr>
+<tr>
+<td>ADMS</td>
+<td>2.00, released 21 June 2023 by SEMIC; a later draft adds guidance on <code>adms:Identifier</code></td>
+<td>Current release</td>
+</tr>
+<tr>
+<td>DCAT</td>
+<td>3, W3C Recommendation of 22 August 2024</td>
+<td>Current release</td>
+</tr>
+<tr>
+<td>DCAT-AP</td>
+<td>3.0.1, released 4 June 2026</td>
+<td>Current release</td>
+</tr>
+<tr>
+<td>ADMS XML Schema</td>
+<td>1.01 (UBL-based, implementing ADMS 1.00), 30 May 2012</td>
+<td>For reference</td>
+</tr>
+<tr>
+<td>ADMS controlled vocabularies</td>
+<td>ADMS SKOS 1.00 (<code>http://purl.org/adms/…</code>)</td>
+<td>Used in the ADMS 2 examples, not mandated by the specification</td>
+</tr>
+</tbody>
+</table>
+<p>The analysis is based on the published files: the CodeMeta context and definitions (<code>codemeta.jsonld</code>, <code>codemeta_all.jsonld</code>), the official CodeMeta → DCAT 3 crosswalk, the ADMS 2 vocabulary (<code>adms.ttl</code>) and specification, the DCAT 3 Recommendation and the DCAT-AP 3.0.1 SHACL shapes.</p>
+<p>The report and the crosswalk use these prefixes:</p>
+<table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Namespace</th>
+<th>Vocabulary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sdo:</code></td>
+<td><code>https://schema.org/</code></td>
+<td>schema.org</td>
+</tr>
+<tr>
+<td><code>codemeta:</code></td>
+<td><code>https://w3id.org/codemeta/terms/</code></td>
+<td>CodeMeta-specific terms</td>
+</tr>
+<tr>
+<td><code>adms:</code></td>
+<td><code>http://www.w3.org/ns/adms#</code></td>
+<td>ADMS</td>
+</tr>
+<tr>
+<td><code>dcat:</code></td>
+<td><code>http://www.w3.org/ns/dcat#</code></td>
+<td>DCAT</td>
+</tr>
+<tr>
+<td><code>dct:</code>, <code>dcterms:</code></td>
+<td><code>http://purl.org/dc/terms/</code></td>
+<td>Dublin Core terms (<code>dcterms:</code> only where the official CodeMeta crosswalk is quoted)</td>
+</tr>
+<tr>
+<td><code>foaf:</code></td>
+<td><code>http://xmlns.com/foaf/0.1/</code></td>
+<td>FOAF</td>
+</tr>
+<tr>
+<td><code>vcard:</code></td>
+<td><code>http://www.w3.org/2006/vcard/ns#</code></td>
+<td>vCard</td>
+</tr>
+<tr>
+<td><code>prov:</code></td>
+<td><code>http://www.w3.org/ns/prov#</code></td>
+<td>PROV-O</td>
+</tr>
+<tr>
+<td><code>skos:</code></td>
+<td><code>http://www.w3.org/2004/02/skos/core#</code></td>
+<td>SKOS</td>
+</tr>
+<tr>
+<td><code>owl:</code></td>
+<td><code>http://www.w3.org/2002/07/owl#</code></td>
+<td>OWL</td>
+</tr>
+<tr>
+<td><code>org:</code></td>
+<td><code>http://www.w3.org/ns/org#</code></td>
+<td>Organization ontology</td>
+</tr>
+<tr>
+<td><code>locn:</code></td>
+<td><code>http://www.w3.org/ns/locn#</code></td>
+<td>ISA Core Location</td>
+</tr>
+<tr>
+<td><code>spdx:</code></td>
+<td><code>http://spdx.org/rdf/terms#</code></td>
+<td>SPDX</td>
+</tr>
+<tr>
+<td><code>doap:</code></td>
+<td><code>http://usefulinc.com/ns/doap#</code></td>
+<td>DOAP</td>
+</tr>
+<tr>
+<td><code>bibo:</code></td>
+<td><code>http://purl.org/ontology/bibo/</code></td>
+<td>Bibliographic Ontology</td>
+</tr>
+<tr>
+<td><code>frapo:</code></td>
+<td><code>http://purl.org/cerif/frapo/</code></td>
+<td>Funding, Research Administration and Projects Ontology</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>adms_1_xml</code> column of the crosswalk uses the XML namespaces of the ADMS 1.01 XML Schema: <code>cva:</code> (<code>http://www.w3.org/ns/adms/AggregateComponents</code>), <code>cvb:</code> (<code>http://www.w3.org/ns/adms/BasicComponents</code>), <code>cac:</code> (<code>urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2</code>) and <code>cbc:</code> (<code>urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2</code>).</p>
+<h2 id="2-the-two-models">2. The two models</h2>
+<h3 id="codemeta-40">CodeMeta 4.0</h3>
+<p>CodeMeta describes <strong>one piece of software</strong>. It builds on schema.org (<code>sdo:SoftwareSourceCode</code>, <code>sdo:SoftwareApplication</code>) and adds thirteen terms of its own in the <code>codemeta:</code> namespace, such as <code>issueTracker</code>, <code>readme</code>, <code>developmentStatus</code> and <code>continuousIntegration</code>.</p>
+<p>The structure is flat: every property sits on the software node, and only agents (<code>sdo:Person</code>, <code>sdo:Organization</code>), roles (<code>sdo:Role</code>), grants and languages are nested nodes. The type is an RDF class (<code>@type</code>), and the class determines which properties apply. Author order matters, since <code>sdo:author</code> and <code>sdo:contributor</code> are ordered JSON-LD lists.</p>
+<p>CodeMeta is published as JSON-LD, and the context defines which terms are valid: a term missing from the context is silently dropped when the document is expanded.</p>
+<h3 id="adms-200">ADMS 2.00</h3>
+<p>ADMS is deliberately small: four classes (<code>Asset</code>, <code>AssetDistribution</code>, <code>AssetRepository</code>, <code>Identifier</code>) and thirteen properties (<code>status</code>, <code>representationTechnique</code>, <code>interoperabilityLevel</code>, <code>versionNotes</code>, <code>identifier</code>, <code>sample</code>, <code>translation</code>, <code>includedAsset</code>, <code>prev</code>, <code>next</code>, <code>last</code>, <code>supportedSchema</code>, <code>schemaAgency</code>).</p>
+<p>Since version 2 it no longer depends on DCAT, but the specification recommends building a DCAT profile that includes the ADMS terms. In such a profile, <code>AssetRepository</code>, <code>Asset</code> and <code>AssetDistribution</code> correspond to <code>dcat:Catalog</code>, <code>dcat:Dataset</code> and <code>dcat:Distribution</code>, and titles, descriptions, dates and licences come from DCAT and Dublin Core.</p>
+<p>The three levels follow FRBR: the asset is the work and its expression, the distribution a concrete manifestation (a file, an access URL), and the repository catalogues the assets. The kind of asset is not a class but a <code>dct:type</code> value from a controlled vocabulary (CodeList, Ontology, Schema, Taxonomy…), so the record structure is the same for every kind.</p>
+<p>ADMS 2 exists only in RDF. The XML Schema 1.01 serialises ADMS 1, not ADMS 2.</p>
+<h2 id="3-convergence-points">3. Convergence points</h2>
+<table>
+<thead>
+<tr>
+<th>Notion</th>
+<th>CodeMeta 4.0</th>
+<th>ADMS 2 / DCAT 3</th>
+<th>Match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>title</td>
+<td><code>sdo:name</code></td>
+<td><code>dct:title</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>description</td>
+<td><code>sdo:description</code></td>
+<td><code>dct:description</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>keywords</td>
+<td><code>sdo:keywords</code></td>
+<td><code>dcat:keyword</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>publisher</td>
+<td><code>sdo:publisher</code></td>
+<td><code>dct:publisher</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>creators</td>
+<td><code>sdo:author</code></td>
+<td><code>dct:creator</code></td>
+<td>close (order lost)</td>
+</tr>
+<tr>
+<td>contributors</td>
+<td><code>sdo:contributor</code></td>
+<td><code>dct:contributor</code></td>
+<td>exact (order lost)</td>
+</tr>
+<tr>
+<td>creation, modification, publication dates</td>
+<td><code>sdo:dateCreated</code>, <code>sdo:dateModified</code>, <code>sdo:datePublished</code></td>
+<td><code>dct:created</code>, <code>dct:modified</code>, <code>dct:issued</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>version</td>
+<td><code>sdo:version</code>, <code>sdo:softwareVersion</code></td>
+<td><code>dcat:version</code></td>
+<td>exact / close</td>
+</tr>
+<tr>
+<td>version notes</td>
+<td><code>sdo:releaseNotes</code></td>
+<td><code>adms:versionNotes</code></td>
+<td>close</td>
+</tr>
+<tr>
+<td>licence</td>
+<td><code>sdo:license</code></td>
+<td><code>dct:license</code> (on the distribution in DCAT-AP)</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>landing page</td>
+<td><code>sdo:url</code></td>
+<td><code>dcat:landingPage</code></td>
+<td>close</td>
+</tr>
+<tr>
+<td>documentation</td>
+<td><code>documentation</code>, <code>readme</code>, <code>sdo:softwareHelp</code></td>
+<td><code>foaf:page</code></td>
+<td>close / related</td>
+</tr>
+<tr>
+<td>download</td>
+<td><code>sdo:downloadUrl</code></td>
+<td><code>dcat:downloadURL</code> (distribution)</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>file format, size</td>
+<td><code>sdo:encodingFormat</code>, <code>sdo:fileSize</code></td>
+<td><code>dcat:mediaType</code> / <code>dct:format</code>, <code>dcat:byteSize</code> (distribution)</td>
+<td>close</td>
+</tr>
+<tr>
+<td>parts</td>
+<td><code>sdo:hasPart</code>, <code>sdo:isPartOf</code></td>
+<td><code>dct:hasPart</code> / <code>adms:includedAsset</code>, <code>dct:isPartOf</code></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>status</td>
+<td><code>developmentStatus</code></td>
+<td><code>adms:status</code></td>
+<td>related (different vocabularies)</td>
+</tr>
+<tr>
+<td>contact</td>
+<td><code>sdo:contactPoint</code></td>
+<td><code>dcat:contactPoint</code></td>
+<td>close</td>
+</tr>
+<tr>
+<td>language of text values</td>
+<td><code>@language</code> tags</td>
+<td><code>@language</code> tags</td>
+<td>identical mechanism</td>
+</tr>
+</tbody>
+</table>
+<p>Across the 78 CodeMeta properties, the matches break down as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Mapping (SKOS)</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skos:exactMatch</code></td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>skos:closeMatch</code></td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>skos:broadMatch</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>skos:relatedMatch</code></td>
+<td>25</td>
+</tr>
+<tr>
+<td>no equivalent</td>
+<td>17</td>
+</tr>
+</tbody>
+</table>
+<p>The W3C publishes its own non-normative alignment between DCAT and schema.org (<a href="https://www.w3.org/TR/vocab-dcat-3/#dcat-sdo">DCAT 3, Appendix B</a>), and it confirms the core correspondences: <code>dct:title</code> ↔︎ <code>sdo:name</code>, <code>dcat:landingPage</code> ↔︎ <code>sdo:url</code>, <code>dcat:distribution</code> ↔︎ <code>sdo:distribution</code>, <code>dcat:Distribution</code> ↔︎ <code>sdo:DataDownload</code>, <code>dcat:DataService</code> ↔︎ <code>sdo:WebAPI</code>, <code>dcat:Relationship</code> ↔︎ <code>sdo:Role</code>.</p>
+<h2 id="4-divergences">4. Divergences</h2>
+<h3 id="41-levels-of-description">4.1 Levels of description</h3>
+<p>The biggest difference between the two models is structural. CodeMeta puts the distribution properties (<code>sdo:downloadUrl</code>, <code>sdo:fileSize</code>, <code>sdo:encodingFormat</code>, <code>sdo:license</code>, <code>sdo:installUrl</code>) on the software node, whereas ADMS and DCAT put them on <code>AssetDistribution</code> / <code>dcat:Distribution</code>. DCAT-AP 3.0.1 goes further and accepts <code>dct:license</code> only on distributions, catalogues and data services, not on datasets.</p>
+<p>CodeMeta has no repository level either: <code>sdo:codeRepository</code> points to a version control system, not to a catalogue. In our case, the registry itself plays the role of the ADMS repository. Nor does CodeMeta have a record level, describing the description itself (who wrote it, when, in which language). ADMS 1 XML had <code>MetadataDate</code>, <code>MetadataPublisher</code> and <code>MetadataLanguage</code> for this, and DCAT has <code>dcat:CatalogRecord</code>.</p>
+<p>The official CodeMeta → DCAT 3 crosswalk maps <code>sdo:codeRepository</code> to <code>dcat:accessURL</code> and <code>sdo:downloadUrl</code> to <code>dcat:downloadURL</code>, both distribution properties, but does not say how to split a CodeMeta record into an asset and its distributions. Every converter has to decide this for itself.</p>
+<h3 id="42-typing">4.2 Typing</h3>
+<p>CodeMeta types by class, and DCAT has <strong>no class for software</strong>. <code>dcat:Resource</code> is “not intended to be used directly”, and calling software a <code>dcat:Dataset</code> stretches the meaning. A registry profile therefore has to declare <code>adms:Asset</code> as a subclass of <code>dcat:Resource</code>, or of <code>dcat:Dataset</code> as the ADMS 2 specification suggests for semantic assets.</p>
+<p>ADMS types by value, but its asset type vocabulary has twelve values (CodeList, CoreComponent, DomainModel, InformationExchangePackageDescription, Mapping, NameAuthorityList, Ontology, Schema, ServiceDescription, SyntaxEncodingScheme, Taxonomy, Thesaurus) and <strong>none for software, markup languages or specifications</strong>. The registry needs its own extension vocabulary.</p>
+<h3 id="43-what-the-registry-needs-and-codemeta-lacks">4.3 What the registry needs and CodeMeta lacks</h3>
+<table>
+<thead>
+<tr>
+<th>Notion</th>
+<th>ADMS / DCAT term</th>
+<th>Why it matters for an XML registry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>conformance to a standard</td>
+<td><code>dct:conformsTo</code></td>
+<td>links a tool to the standards it implements, a schema to the language it defines</td>
+</tr>
+<tr>
+<td>schema language</td>
+<td><code>adms:representationTechnique</code></td>
+<td>RelaxNG, XMLSchema, DTD and Schematron are values of the ADMS vocabulary</td>
+</tr>
+<tr>
+<td>language of the resource</td>
+<td><code>dct:language</code></td>
+<td><code>sdo:inLanguage</code> exists but is not in the CodeMeta 4.0 context</td>
+</tr>
+<tr>
+<td>structured identifier</td>
+<td><code>adms:identifier</code> → <code>adms:Identifier</code> (notation, issuing agency)</td>
+<td>standards carry identifiers issued by bodies (ISO, W3C, OASIS)</td>
+</tr>
+<tr>
+<td>version links</td>
+<td><code>dcat:hasVersion</code>, <code>dcat:previousVersion</code>, <code>dcat:hasCurrentVersion</code></td>
+<td>standards and languages evolve through numbered versions</td>
+</tr>
+<tr>
+<td>samples, translations</td>
+<td><code>adms:sample</code>, <code>adms:translation</code></td>
+<td>example documents, translated specifications</td>
+</tr>
+<tr>
+<td>interoperability level</td>
+<td><code>adms:interoperabilityLevel</code></td>
+<td>legal, organisational, semantic, technical</td>
+</tr>
+<tr>
+<td>theme</td>
+<td><code>dcat:theme</code> with a taxonomy</td>
+<td>classification of the registry’s contents</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-what-adms-and-dcat-lack">4.4 What ADMS and DCAT lack</h3>
+<p>Nothing specific to software has an equivalent: <code>sdo:programmingLanguage</code>, <code>sdo:runtimePlatform</code>, <code>sdo:operatingSystem</code>, the hardware requirements, <code>issueTracker</code>, <code>continuousIntegration</code>, <code>sdo:featureList</code>, <code>sdo:funding</code> (grants), <code>sdo:review</code>. Only <code>sdo:softwareRequirements</code> comes close, with <code>dct:requires</code>. DOAP has exact matches for some of these (<code>doap:repository</code>, <code>doap:bug-database</code>), but it lies outside DCAT.</p>
+<h3 id="45-agents-and-roles">4.5 Agents and roles</h3>
+<p>CodeMeta describes agents with <code>sdo:Person</code> and <code>sdo:Organization</code> (<code>sdo:givenName</code>, <code>sdo:familyName</code>, <code>sdo:affiliation</code>). DCAT uses <code>foaf:Agent</code> for creators and publishers, and <code>vcard:Kind</code> for contact points. Since <code>dct:creator</code> is unordered, author order is lost on the way to DCAT.</p>
+<p>CodeMeta’s qualified roles (<code>sdo:Role</code>, <code>sdo:maintainer</code>, <code>sdo:funder</code>, <code>sdo:sponsor</code>, <code>sdo:editor</code>) become <code>prov:qualifiedAttribution</code> with <code>dcat:hadRole</code> in DCAT, which in turn needs a role vocabulary such as the ISO 19115 role codes.</p>
+<h3 id="46-controlled-vocabularies">4.6 Controlled vocabularies</h3>
+<p>The two models do not describe status in the same way. CodeMeta recommends the <a href="https://www.repostatus.org">repostatus.org</a> vocabulary for <code>developmentStatus</code>, which is about project activity (concept, wip, active, inactive, suspended, abandoned, unsupported, moved). <code>adms:status</code> is about the life cycle of the asset. ADMS 2 only gives it the range <code>skos:Concept</code>, without imposing a vocabulary, but its examples use the ADMS 1.0 status code list (<code>http://purl.org/adms/status/</code>: Completed, UnderDevelopment, Deprecated, Withdrawn). The two can be mapped, with some loss (see 7.4). DCAT-AP 3.0.1 adds its own constraint: <code>adms:status</code> is allowed only on distributions and catalogue records, not on datasets, and on distributions it must come from the EU Publications Office Distribution Status vocabulary, whose usage note restricts it to the same four values (<code>COMPLETED</code>, <code>DEPRECATED</code>, <code>DEVELOP</code>, <code>WITHDRAWN</code>).</p>
+<p>Formats differ too: CodeMeta uses free text or MIME types, while DCAT-AP expects concepts from the EU Publications Office file-type vocabulary or IANA media types.</p>
+<h3 id="47-remarks-on-the-official-codemeta--dcat-3-crosswalk">4.7 Remarks on the official CodeMeta → DCAT 3 crosswalk</h3>
+<p>The CodeMeta 4.0 release notes say that the crosswalk table is not yet aligned with the 4.0 vocabulary. Of the 40 properties it maps, we would choose a different target for seven:</p>
+<table>
+<thead>
+<tr>
+<th>CodeMeta</th>
+<th>Official crosswalk</th>
+<th>Proposed here</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sdo:copyrightHolder</code></td>
+<td><code>dcterms:rights</code></td>
+<td><code>dct:rightsHolder</code></td>
+<td><code>dct:rights</code> expects a rights statement, not an agent</td>
+</tr>
+<tr>
+<td><code>sdo:sameAs</code></td>
+<td><code>dcat:qualifiedRelation</code></td>
+<td><code>owl:sameAs</code> (or <code>dct:relation</code>)</td>
+<td>a qualified relation needs a role; sameAs is an identity link</td>
+</tr>
+<tr>
+<td><code>readme</code>, <code>buildInstructions</code></td>
+<td><code>dcat:qualifiedRelation</code></td>
+<td><code>foaf:page</code></td>
+<td>DCAT-AP uses <code>foaf:page</code> for documentation</td>
+</tr>
+<tr>
+<td><code>referencePublication</code></td>
+<td><code>dcat:qualifiedRelation</code></td>
+<td><code>dct:isReferencedBy</code></td>
+<td>exact notion, supported by DCAT-AP</td>
+</tr>
+<tr>
+<td><code>issueTracker</code>, <code>continuousIntegration</code></td>
+<td><code>dcat:qualifiedRelation</code></td>
+<td>no DCAT equivalent</td>
+<td>a generic qualified relation loses the meaning; DOAP is a better target</td>
+</tr>
+</tbody>
+</table>
+<p>The crosswalk also maps <code>sdo:encoding</code> to <code>dct:conformsTo</code>, although conforming to a standard is a different notion (and <code>sdo:encoding</code> is not in the CodeMeta 4.0 context).</p>
+<h2 id="5-representation-options-advantages-and-drawbacks">5. Representation options: advantages and drawbacks</h2>
+<h3 id="51-flat-record-codemeta-vs-layered-record-admsdcat">5.1 Flat record (CodeMeta) vs layered record (ADMS/DCAT)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Flat</th>
+<th>Layered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Editing</td>
+<td>one block per resource, simple</td>
+<td>asset and distributions are separate blocks</td>
+</tr>
+<tr>
+<td>Several files per resource (schema in RNG and XSD, several releases)</td>
+<td>not expressible: one <code>sdo:downloadUrl</code>, one format</td>
+<td>natural: one distribution per file, each with its format, licence and schema language</td>
+</tr>
+<tr>
+<td>Export to <code>codemeta.json</code></td>
+<td>direct</td>
+<td>needs flattening: choose the distribution(s) to merge</td>
+</tr>
+<tr>
+<td>Export to DCAT</td>
+<td>needs splitting, with heuristics</td>
+<td>direct</td>
+</tr>
+<tr>
+<td>Fit with the registry</td>
+<td>poor for schemas and specifications</td>
+<td>good for every kind of resource</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-typing-by-element-name-vs-generic-record-with-a-type-value">5.2 Typing by element name vs generic record with a type value</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Element per type (<code>&lt;SoftwareSourceCode&gt;</code>)</th>
+<th>Generic record + type (<code>&lt;resource type="…"&gt;</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grammar-based validation</td>
+<td>strong: each element has its own content model</td>
+<td>requires co-occurrence constraints or Schematron</td>
+</tr>
+<tr>
+<td>Several types at once</td>
+<td>needs an extra mechanism</td>
+<td>natural</td>
+</tr>
+<tr>
+<td>Fidelity to RDF/JSON-LD</td>
+<td>asymmetric: one “main” type</td>
+<td>faithful: types are values</td>
+</tr>
+<tr>
+<td>One record structure for all kinds</td>
+<td>no</td>
+<td>yes, as in ADMS</td>
+</tr>
+<tr>
+<td>Editor guidance per kind</td>
+<td>built in</td>
+<td>possible (see 5.5)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-element-names">5.3 Element names</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Advantages</th>
+<th>Drawbacks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>schema.org / CodeMeta names (<code>name</code>, <code>author</code>, <code>license</code>)</td>
+<td>1:1 with <code>codemeta.json</code>; widely known; reuses the existing CodeMeta XML schema</td>
+<td>DCAT export needs a mapping (provided by the crosswalk)</td>
+</tr>
+<tr>
+<td>Dublin Core / DCAT names (<code>title</code>, <code>creator</code>, <code>issued</code>)</td>
+<td>1:1 with the DCAT export; familiar to librarians</td>
+<td>CodeMeta export needs a mapping; software terms still come from CodeMeta</td>
+</tr>
+<tr>
+<td>Neutral names specific to the registry</td>
+<td>free choice</td>
+<td>a third vocabulary to document and maintain; mappings in both directions</td>
+</tr>
+</tbody>
+</table>
+<h3 id="54-editing-format">5.4 Editing format</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Advantages</th>
+<th>Drawbacks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XML with RELAX NG and Schematron</td>
+<td>guided editing (oXygen), grammar validation, XSLT tooling, fits the XML community the registry serves</td>
+<td>needs mappings to RDF</td>
+</tr>
+<tr>
+<td>JSON-LD</td>
+<td>native for CodeMeta</td>
+<td>weak editing support; validation by JSON Schema or SHACL only</td>
+</tr>
+<tr>
+<td>Turtle</td>
+<td>native for DCAT/ADMS</td>
+<td>no guided editing; validation by SHACL only</td>
+</tr>
+<tr>
+<td>RDF/XML</td>
+<td>XML tooling</td>
+<td>the same graph has many XML forms, so it cannot be constrained by a grammar</td>
+</tr>
+</tbody>
+</table>
+<h3 id="55-guiding-the-editor-according-to-the-kind-of-resource">5.5 Guiding the editor according to the kind of resource</h3>
+<p>A generic record does not rule out guidance specific to each kind. There are several ways to provide it.</p>
+<ul>
+<li><strong>RELAX NG co-occurrence.</strong> The content model can depend on the value of the type, with a choice between <code>type = "software"</code> followed by the software properties and the other branches. Validation works in every tool; whether oXygen’s content completion follows such constraints has to be tested.</li>
+<li><strong>oXygen content completion configuration (<code>cc_config.xml</code>).</strong> It can filter proposals per element, but its paths only accept conditions on <strong>attributes</strong> (for example <code>resource[@kind = 'software']</code>), not on child elements. Kind-dependent completion then requires the kind to be an attribute of the record.</li>
+<li><strong>Schematron Quick Fixes (SQF).</strong> They accept any XPath and can offer actions such as “add the software properties”, but these are actions, not completion proposals.</li>
+<li><strong>A grouping element.</strong> The type-specific properties go in a child element (<code>software</code>) that the grammar allows only for the matching types, so editors propose them only there, without any configuration. This is the option we chose (section 7.2).</li>
+</ul>
+<h2 id="6-previous-attempts">6. Previous attempts</h2>
+<h3 id="61-adms-1-and-its-xml-schema-2012">6.1 ADMS 1 and its XML Schema (2012)</h3>
+<p>The ISA Programme published ADMS 1.00 in April 2012, together with a UBL-based XML Schema (1.00 in April, 1.01 in May). It then became a W3C Working Group Note in August 2013, which has not been revised since. ADMS 1 was tied to DCAT and had to be realigned whenever DCAT changed — the reason ADMS 2 gives for separating the two.</p>
+<p>The 1.01 XML Schema has no element for authors or creators, only for publishers, and nothing specific to software. The registry’s first records were written with it, which is why the crosswalk has an <code>adms_1_xml</code> column to help migrate them.</p>
+<h3 id="62-admssw-2012">6.2 ADMS.SW (2012)</h3>
+<p>ADMS.SW (first called ADMS.F/OSS) was the European Commission’s attempt to describe software with ADMS. Version 1.00 came out on 29 June 2012 for the Joinup federation of software catalogues. It combined DOAP, SPDX, ISO 19770-2, ADMS and the Trove software map, and distinguished the software from the project that produces it.</p>
+<p>ADMS.SW is now deprecated and archived on Interoperable Europe, with a note saying that ADMS replaces it. The lesson for us is that a merged vocabulary with its own namespace has to be kept in step with every vocabulary it borrows from, whereas a profile that only reuses existing terms avoids that work.</p>
+<h3 id="63-adms-ap">6.3 ADMS-AP</h3>
+<p>SEMIC maintained an ADMS application profile for Joinup (ADMS-AP; version 2.01 is distributed in a file dated May 2016), independently of the W3C Note. It is the practical precedent for an ADMS-based DCAT profile, which is what ADMS 2 now recommends.</p>
+<h3 id="64-dcat--schemaorg-alignment">6.4 DCAT ↔︎ schema.org alignment</h3>
+<p>DCAT 2 and DCAT 3 include a non-normative alignment with schema.org (DCAT 3, Appendix B, with a machine-readable mapping). It covers catalogues, datasets, distributions and data services, but not software.</p>
+<h3 id="65-codemeta-crosswalks">6.5 CodeMeta crosswalks</h3>
+<p>CodeMeta publishes crosswalks to about forty formats, including DCAT, DCAT 3, DOAP, SPDX 2.3, DataCite, Zenodo and publiccode. They are one-way tables from CodeMeta to each target, and the 4.0 release notes acknowledge that they have not yet caught up with the new vocabulary. The CodeMeta community plans to move to SSSOM, which would turn them into machine-processable mappings with explicit match types.</p>
+<h2 id="7-strategy-and-implementation">7. Strategy and implementation</h2>
+<h3 id="71-principles">7.1 Principles</h3>
+<ol type="1">
+<li><strong>Edit once, publish in several formats.</strong> Records are edited in XML; <code>codemeta.json</code> and DCAT-AP RDF are generated from them and never edited by hand.</li>
+<li><strong>No new RDF vocabulary.</strong> Every XML element maps to an existing term (schema.org, CodeMeta, ADMS, DCAT, Dublin Core, FOAF, vCard, PROV). We do not invent terms for notions these vocabularies leave out.</li>
+<li><strong>The crosswalk is the reference.</strong> Both exports and their tests follow the mapping table. It should eventually move to SSSOM, in line with CodeMeta’s plans.</li>
+<li><strong>Validate at both ends.</strong> RELAX NG (and later Schematron) guides editing; SHACL (the DCAT-AP shapes) and JSON-LD graph comparison check the exports.</li>
+</ol>
+<p>These principles are implemented in the RELAX NG schema <code>schemas/registry/registry.rng</code> and in two XSLT exports, <code>xslt/registry2codemeta.xsl</code> and <code>xslt/registry2dcat.xsl</code>. The sample records <code>samples/*.registry.xml</code> show the format in use.</p>
+<h3 id="72-record-structure">7.2 Record structure</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">resource</span><span class="ot"> xmlns=</span><span class="st">&quot;urn:markup-registry&quot;</span><span class="ot"> id=</span><span class="st">&quot;https://tei-c.org/guidelines/p5/&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ot">          kind=</span><span class="st">&quot;markupLanguage&quot;</span><span class="ot"> xml:lang=</span><span class="st">&quot;en&quot;</span>&gt;      <span class="co">&lt;!-- adms:Asset, dcat:Dataset --&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">name</span>&gt;TEI P5: Guidelines for Electronic Text Encoding and Interchange&lt;/<span class="kw">name</span>&gt;</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">assetType</span>&gt;Schema&lt;/<span class="kw">assetType</span>&gt;                      <span class="co">&lt;!-- dct:type (ADMS asset type) --&gt;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">keywords</span>&gt;</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">keyword</span>&gt;XML&lt;/<span class="kw">keyword</span>&gt;</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">keyword</span>&gt;text encoding&lt;/<span class="kw">keyword</span>&gt;</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">keywords</span>&gt;</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">status</span>&gt;Completed&lt;/<span class="kw">status</span>&gt;                         <span class="co">&lt;!-- adms:status --&gt;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">version</span>&gt;4.10.2&lt;/<span class="kw">version</span>&gt;</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">publisher</span>&gt;</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">organization</span><span class="ot"> id=</span><span class="st">&quot;https://tei-c.org/&quot;</span>&gt;&lt;<span class="kw">name</span>&gt;TEI Consortium&lt;/<span class="kw">name</span>&gt;&lt;/<span class="kw">organization</span>&gt;</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">publisher</span>&gt;</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">distribution</span>&gt;                                     <span class="co">&lt;!-- adms:AssetDistribution --&gt;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">accessUrl</span>&gt;https://github.com/TEIC/TEI/releases&lt;/<span class="kw">accessUrl</span>&gt;</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">representationTechnique</span>&gt;RelaxNG&lt;/<span class="kw">representationTechnique</span>&gt;</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">license</span>&gt;https://creativecommons.org/licenses/by/3.0/&lt;/<span class="kw">license</span>&gt;</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">distribution</span>&gt;</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">record</span>&gt;                                           <span class="co">&lt;!-- dcat:CatalogRecord --&gt;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">language</span>&gt;fr&lt;/<span class="kw">language</span>&gt;</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">change</span><span class="ot"> date=</span><span class="st">&quot;2026-12-06&quot;</span>/&gt;</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">record</span>&gt;</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">resource</span>&gt;</span></code></pre></div>
+<p>A software resource also has a <code>software</code> element:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">resource</span><span class="ot"> xmlns=</span><span class="st">&quot;urn:markup-registry&quot;</span><span class="ot"> kind=</span><span class="st">&quot;software application&quot;</span>&gt;</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">name</span>&gt;TEI XSLT Stylesheets&lt;/<span class="kw">name</span>&gt;</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  …</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">software</span>&gt;</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">developmentStatus</span>&gt;active&lt;/<span class="kw">developmentStatus</span>&gt;</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">codeRepository</span>&gt;https://github.com/TEIC/Stylesheets&lt;/<span class="kw">codeRepository</span>&gt;</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">softwareRequirements</span>&gt;</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>      &lt;<span class="kw">resource</span><span class="ot"> kind=</span><span class="st">&quot;application&quot;</span>&gt;&lt;<span class="kw">name</span>&gt;Apache Ant&lt;/<span class="kw">name</span>&gt;&lt;<span class="kw">version</span>&gt;1.9&lt;/<span class="kw">version</span>&gt;&lt;/<span class="kw">resource</span>&gt;</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    &lt;/<span class="kw">softwareRequirements</span>&gt;</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">software</span>&gt;</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">distribution</span>&gt;</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">downloadUrl</span>&gt;https://github.com/TEIC/Stylesheets/releases/download/v7.61.0/tei-xsl-7.61.0.zip&lt;/<span class="kw">downloadUrl</span>&gt;</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">distribution</span>&gt;</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">resource</span>&gt;</span></code></pre></div>
+<p>As in ADMS, there are three levels — <code>registry</code> (<code>dcat:Catalog</code>, <code>adms:AssetRepository</code>), <code>resource</code> and <code>distribution</code> — and each is nested in its parent. A file holds either a single resource or a whole registry.</p>
+<p>The <code>kind</code> attribute takes one or more of the registry’s kinds: <code>markupLanguage</code>, <code>specification</code>, <code>software</code>, <code>application</code>, <code>webApplication</code>, <code>webApi</code>. For software, it also gives the CodeMeta <code>@type</code>. The <code>software</code> element, which groups the CodeMeta properties specific to software, is only allowed when <code>kind</code> includes a software kind. Editors therefore offer these properties only for software, from the grammar alone and without any <code>cc_config.xml</code> — the fourth option of section 5.5. The ADMS asset type is given separately, in <code>assetType</code>.</p>
+<p>Structured values are written in one of three ways. Agents go in a <code>person</code> or <code>organization</code> wrapper, related resources in a <code>resource</code> wrapper, and other values (a licence, a publication, a grant, a contact point…) have their properties written directly inside the element. Where the schema allows it, the element can simply hold an IRI or a short text instead.</p>
+<p>The <code>id</code> attribute gives the IRI of a node, be it an agent, a resource or a value described in place. It identifies the node, whereas <code>url</code> points to a page about it: think of a DOI and a publisher’s page.</p>
+<p>The <code>record</code> element describes the record itself: where it can be read online (<code>url</code>), who produced it, under which licence and in which language, and the history of its changes (<code>change</code>, with a date and, optionally, a free-text type and a person).</p>
+<p>Elements can appear in any order, and the order of repeated elements (authors, for instance) is kept.</p>
+<h3 id="73-element-vocabulary">7.3 Element vocabulary</h3>
+<p>Names are in lowerCamelCase. They come from schema.org / CodeMeta when a term exists there, and otherwise from ADMS / DCAT (<code>keyword</code> from <code>dcat:keyword</code>, <code>assetType</code>, <code>conformsTo</code>, <code>status</code>…).</p>
+<ul>
+<li><strong>Resource, every kind:</strong>
+<ul>
+<li>identification: <code>name</code>, <code>alternateName</code>, <code>description</code>, <code>identifier</code> (with an optional <code>schemaAgency</code>), <code>url</code>, <code>sameAs</code>, <code>relatedLink</code>, <code>keywords</code>, <code>theme</code>, <code>language</code>, <code>assetType</code>;</li>
+<li>status and versions: <code>status</code>, <code>interoperabilityLevel</code>, <code>version</code>, <code>releaseNotes</code>, <code>previousVersion</code>, <code>nextVersion</code>, <code>currentVersion</code>;</li>
+<li>dates: <code>dateCreated</code>, <code>dateModified</code>, <code>datePublished</code>, <code>embargoEndDate</code>;</li>
+<li>agents: <code>author</code>, <code>contributor</code> and <code>maintainer</code> (with optional <code>role</code>, <code>startDate</code>, <code>endDate</code> attributes), <code>editor</code>, <code>publisher</code>, <code>copyrightHolder</code>, <code>producer</code>, <code>provider</code>, <code>funder</code>, <code>sponsor</code>, <code>funding</code>, <code>contactPoint</code>, <code>creditText</code>;</li>
+<li>rights: <code>license</code>, <code>copyrightYear</code>, <code>isAccessibleForFree</code>;</li>
+<li>standards and documentation: <code>conformsTo</code>, <code>documentation</code>, <code>citation</code>, <code>referencePublication</code>, <code>review</code>, <code>archivedAt</code>;</li>
+<li>relations: <code>hasPart</code>, <code>isPartOf</code>, <code>sample</code>, <code>translation</code>.</li>
+</ul></li>
+<li><strong>Software</strong> (<code>software</code> element): <code>softwareVersion</code>, <code>developmentStatus</code>, <code>applicationCategory</code>, <code>applicationSubCategory</code>, <code>featureList</code>, <code>programmingLanguage</code>, <code>runtimePlatform</code>, <code>operatingSystem</code>, <code>processorRequirements</code>, <code>memoryRequirements</code>, <code>storageRequirements</code>, <code>permissions</code>, <code>softwareRequirements</code>, <code>supportingData</code>, <code>targetProduct</code>, <code>codeRepository</code>, <code>issueTracker</code>, <code>continuousIntegration</code>, <code>readme</code>, <code>buildInstructions</code>, <code>softwareHelp</code>, <code>installUrl</code>, <code>citeAsID</code>, <code>citeWith</code>, <code>hasSourceCode</code>, <code>isSourceCodeOf</code>, <code>relatedSoftware</code>.</li>
+<li><strong>Distribution:</strong> <code>name</code>, <code>description</code>, <code>accessUrl</code>, <code>downloadUrl</code>, <code>encodingFormat</code>, <code>fileSize</code> (bytes), <code>license</code>, <code>conformsTo</code>, <code>representationTechnique</code>, <code>status</code>, <code>language</code>, <code>datePublished</code>, <code>dateModified</code>, <code>documentation</code>.</li>
+<li><strong>Registry:</strong> <code>name</code>, <code>description</code>, <code>url</code>, <code>publisher</code>, <code>language</code>, <code>dateCreated</code>, <code>dateModified</code>, <code>license</code>, <code>contactPoint</code>, <code>themeTaxonomy</code>, <code>supportedSchema</code>, <code>spatial</code>.</li>
+</ul>
+<p>Each element of the schema carries a note giving its CodeMeta and DCAT terms, which XML editors display during content completion. Every property of the CodeMeta 4.0 context and every ADMS 2 property has a matching element or attribute; the few remaining gaps are listed in section 8.</p>
+<h3 id="74-controlled-vocabularies">7.4 Controlled vocabularies</h3>
+<table>
+<thead>
+<tr>
+<th>Notion</th>
+<th>Element</th>
+<th>Vocabulary</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>resource kind</td>
+<td><code>kind</code></td>
+<td>registry vocabulary</td>
+<td>closed list in the schema; no IRIs yet</td>
+</tr>
+<tr>
+<td>asset type</td>
+<td><code>assetType</code></td>
+<td>ADMS asset types</td>
+<td>generated from SKOS</td>
+</tr>
+<tr>
+<td>status</td>
+<td><code>status</code></td>
+<td>ADMS status; EU Distribution Status for distributions</td>
+<td>generated from SKOS; mapped by the DCAT export</td>
+</tr>
+<tr>
+<td>interoperability level</td>
+<td><code>interoperabilityLevel</code></td>
+<td>ADMS interoperability levels</td>
+<td>generated from SKOS</td>
+</tr>
+<tr>
+<td>schema language</td>
+<td><code>representationTechnique</code></td>
+<td>ADMS representation techniques; an IRI for those missing (ODD, NVDL, XSLT, XProc)</td>
+<td>generated from SKOS</td>
+</tr>
+<tr>
+<td>development status</td>
+<td><code>developmentStatus</code></td>
+<td>repostatus.org</td>
+<td>closed list in the schema; mapped to ADMS status by the DCAT export</td>
+</tr>
+<tr>
+<td>file format</td>
+<td><code>encodingFormat</code></td>
+<td>IANA media types</td>
+<td>text; exported as an IANA IRI</td>
+</tr>
+<tr>
+<td>licence</td>
+<td><code>license</code></td>
+<td>SPDX licence list</td>
+<td>IRI</td>
+</tr>
+<tr>
+<td>language</td>
+<td><code>language</code></td>
+<td>BCP 47</td>
+<td>exported with the EU Languages authority for the official EU languages, the Library of Congress ISO 639 IRIs otherwise</td>
+</tr>
+<tr>
+<td>agent roles</td>
+<td><code>maintainer</code>, <code>provider</code></td>
+<td>ISO 19115 roles (INSPIRE register)</td>
+<td>exported as <code>custodian</code> and <code>resourceProvider</code></td>
+</tr>
+</tbody>
+</table>
+<p>The ADMS vocabularies come from the Git submodule <code>vocabularies/ADMS-AP</code> (repository SEMICeu/ADMS-AP, file <code>purl.org/ADMS_SKOS_v1.00.rdf</code>). From this file, <code>xslt/skos2rng.xsl</code> generates the RELAX NG module <code>schemas/registry/adms-vocabularies.rng</code>, which the schema includes. A record holds the <code>skos:notation</code> of a concept (<code>Completed</code>); the DCAT export looks the concept up in the same SKOS file and writes its IRI (<code>http://purl.org/adms/status/Completed</code>). Each list is thus maintained in one place only, its source vocabulary.</p>
+<p>When a software resource has no <code>status</code>, the DCAT export derives one from <code>developmentStatus</code> with the table below. The mapping loses some detail, but the ADMS 1.0 and EU lists match one to one.</p>
+<table>
+<thead>
+<tr>
+<th>repostatus.org</th>
+<th>ADMS 1.0 status</th>
+<th>EU Distribution Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>concept, wip, suspended</td>
+<td>UnderDevelopment</td>
+<td>DEVELOP</td>
+</tr>
+<tr>
+<td>active, inactive</td>
+<td>Completed</td>
+<td>COMPLETED</td>
+</tr>
+<tr>
+<td>unsupported, moved</td>
+<td>Deprecated</td>
+<td>DEPRECATED</td>
+</tr>
+<tr>
+<td>abandoned</td>
+<td>Withdrawn</td>
+<td>WITHDRAWN</td>
+</tr>
+</tbody>
+</table>
+<h3 id="75-exports">7.5 Exports</h3>
+<p><strong><code>codemeta.json</code></strong> (<code>xslt/registry2codemeta.xsl</code>) is produced for resources of a software kind. The content of the <code>software</code> element and of the distributions is brought up onto the software node: <code>downloadUrl</code>, <code>encodingFormat</code>, <code>fileSize</code>, and the licences of the distributions if the resource has none of its own. An author, contributor or maintainer with a role gets a <code>Role</code> node that points to the agent through its <code>id</code>. Values that have no CodeMeta term are left out (<code>assetType</code>, <code>status</code>, <code>language</code>, <code>conformsTo</code>, version links, <code>record</code>…). As a check, the TEI XSLT Stylesheets record, converted to the registry format and exported again, gives exactly the same RDF graph as the original CodeMeta record (URDNA2015 normalisation).</p>
+<p><strong>ADMS 2 / DCAT-AP RDF/XML</strong> (<code>xslt/registry2dcat.xsl</code>) works on a single resource or on a whole registry. It produces a <code>dcat:Catalog</code> and <code>adms:AssetRepository</code> for the registry, an <code>adms:Asset</code> and <code>dcat:Dataset</code> for each resource (<code>dcat:DataService</code> for a web API), an <code>adms:AssetDistribution</code> and <code>dcat:Distribution</code> for each distribution, and a <code>dcat:CatalogRecord</code> for each record. Along the way it applies the DCAT-AP rules:</p>
+<ul>
+<li>a resource with a single licence passes it on to its distributions; since DCAT-AP allows only one licence per distribution, a resource with several licences (dual licensing) keeps them;</li>
+<li>a distribution without <code>accessUrl</code> uses its <code>downloadUrl</code> as <code>dcat:accessURL</code>;</li>
+<li><code>codeRepository</code>, <code>installUrl</code> and <code>archivedAt</code> become additional distributions, each with a <code>dcat:accessURL</code>;</li>
+<li>the status of a distribution uses the EU Distribution Status vocabulary;</li>
+<li>web pages are typed <code>foaf:Document</code>;</li>
+<li>the earliest and latest changes of a record give its <code>dct:issued</code> and <code>dct:modified</code>.</li>
+</ul>
+<p>Checked against the DCAT-AP 3.0.1 SHACL shapes, the sample records raise no violations, apart from class checks on IRIs from the EU and IANA vocabularies; these pass once the vocabularies are loaded, as the official validator does.</p>
+<p>Some values have no place in DCAT, either because there is no term for them or because no role vocabulary covers them. They are not exported: the <code>role</code> attributes, <code>editor</code>, <code>producer</code>, <code>funder</code>, <code>sponsor</code>, <code>funding</code>, <code>review</code>, <code>address</code>, <code>contactType</code>, <code>copyrightYear</code>, <code>applicationCategory</code>, <code>hasSourceCode</code>, <code>isSourceCodeOf</code>, <code>supportingData</code>, citations and dependencies given as plain text, and <code>kind</code> until the registry vocabulary has IRIs. Author order is also lost, since <code>dct:creator</code> is unordered.</p>
+<p>A third export could later embed schema.org JSON-LD in the registry’s web pages for search engines, following the DCAT ↔︎ schema.org alignment. It has not been written yet.</p>
+<h2 id="8-decisions">8. Decisions</h2>
+<p>The following points are settled:</p>
+<ul>
+<li><strong>Licence level.</strong> A licence can be given on the resource and on each distribution; the DCAT export passes a single resource licence on to the distributions.</li>
+<li><strong>Resource kinds.</strong> <code>markupLanguage</code>, <code>specification</code>, <code>software</code>, <code>application</code>, <code>webApplication</code> and <code>webApi</code>. The ADMS asset type is a separate element.</li>
+<li><strong>Form of the kind.</strong> A <code>kind</code> attribute, with the software properties grouped in a <code>software</code> element.</li>
+<li><strong>Record metadata.</strong> A <code>record</code> element, exported as <code>dcat:CatalogRecord</code>.</li>
+</ul>
+<p>These remain open:</p>
+<ol type="1">
+<li><strong>Version granularity.</strong> Should there be one record per version of a standard or tool (TEI P5 4.10.2), one record per work with its versions nested inside, or both, linked by <code>dcat:hasVersion</code>?</li>
+<li><strong>Registry vocabulary.</strong> The registry’s own concepts (resource kinds, schema languages missing from ADMS) need a base IRI before <code>kind</code> can be exported as <code>dct:type</code>.</li>
+<li><strong>Namespace.</strong> The editing format still uses the provisional namespace <code>urn:markup-registry</code>.</li>
+<li><strong>Remaining coverage gaps.</strong> Structured identifiers (identifier scheme, its version, IRI of the issuing agency); the ADMS 1 publisher and licence types; the geographic and temporal coverage of resources; and the looser forms CodeMeta allows (free-text <code>developmentStatus</code> and <code>fileSize</code>, IRIs for <code>keyword</code> and <code>applicationCategory</code>).</li>
+<li><strong>Roles and relations without DCAT terms.</strong> Exporting editor, producer, funder and sponsor, and the qualified relations between pieces of software (<code>hasSourceCode</code>, <code>isSourceCodeOf</code>, <code>supportingData</code>), would require a role vocabulary.</li>
+<li><strong>Dual licensing in DCAT-AP</strong>, which allows only one licence per distribution.</li>
+</ol>
+<h2 id="appendix-references">Appendix: references</h2>
+<ul>
+<li>CodeMeta 4.0: <a href="https://github.com/codemeta/codemeta/releases/tag/4.0">https://github.com/codemeta/codemeta/releases/tag/4.0</a>; crosswalks: <a href="https://github.com/codemeta/codemeta/tree/4.0/crosswalks">https://github.com/codemeta/codemeta/tree/4.0/crosswalks</a></li>
+<li>ADMS 2.00: <a href="https://github.com/SEMICeu/ADMS">https://github.com/SEMICeu/ADMS</a> (release 2.00 and <code>drafts/latest</code>); vocabulary: <a href="http://www.w3.org/ns/adms">http://www.w3.org/ns/adms</a></li>
+<li>ADMS W3C Working Group Note (2013): <a href="https://www.w3.org/TR/vocab-adms/">https://www.w3.org/TR/vocab-adms/</a></li>
+<li>ADMS controlled vocabularies (SKOS 1.00, European Commission, 2012): <a href="http://purl.org/adms/">http://purl.org/adms/</a>; status code list: <a href="http://purl.org/adms/status/">http://purl.org/adms/status/</a></li>
+<li>DCAT 3, W3C Recommendation (22 August 2024): <a href="https://www.w3.org/TR/vocab-dcat-3/">https://www.w3.org/TR/vocab-dcat-3/</a>; alignment with schema.org: <a href="https://www.w3.org/TR/vocab-dcat-3/#dcat-sdo">https://www.w3.org/TR/vocab-dcat-3/#dcat-sdo</a></li>
+<li>DCAT-AP 3.0.1: <a href="https://github.com/SEMICeu/DCAT-AP">https://github.com/SEMICeu/DCAT-AP</a> (release 3.0.1, SHACL shapes)</li>
+<li>EU Vocabularies, Distribution Status: <a href="http://publications.europa.eu/resource/authority/distribution-status">http://publications.europa.eu/resource/authority/distribution-status</a></li>
+<li>EU Vocabularies, Languages: <a href="http://publications.europa.eu/resource/authority/language">http://publications.europa.eu/resource/authority/language</a></li>
+<li>INSPIRE register, responsible party roles (ISO 19115): <a href="https://inspire.ec.europa.eu/metadata-codelist/ResponsiblePartyRole">https://inspire.ec.europa.eu/metadata-codelist/ResponsiblePartyRole</a></li>
+<li>ADMS-AP repository (ADMS controlled vocabularies in SKOS): <a href="https://github.com/SEMICeu/ADMS-AP">https://github.com/SEMICeu/ADMS-AP</a></li>
+<li>ADMS.SW: <a href="https://interoperable-europe.ec.europa.eu/collection/semic-support-centre/solution/asset-description-metadata-schema-software">https://interoperable-europe.ec.europa.eu/collection/semic-support-centre/solution/asset-description-metadata-schema-software</a></li>
+<li>ADMS-AP 2.01: <a href="https://interoperable-europe.ec.europa.eu/sites/default/files/distribution/2016-05/adms-ap_version_2.01.pdf">https://interoperable-europe.ec.europa.eu/sites/default/files/distribution/2016-05/adms-ap_version_2.01.pdf</a></li>
+<li>repostatus.org: <a href="https://www.repostatus.org/">https://www.repostatus.org/</a></li>
+</ul>
+</body>
+</html>

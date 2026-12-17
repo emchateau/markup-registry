@@ -1,7 +1,7 @@
 # Roadmap
 
 Planned work, by milestone. The open decisions are discussed in section 8 of the
-[report](docs/report-codemeta-adms-convergence.md).
+[report](docs/report-codemeta-adms-convergence.xhtml).
 
 ## 0.1.0 — leave beta
 
