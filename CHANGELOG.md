@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Roadmap (`ROADMAP.md`).
+- Rationale of the format and its directions, for the IOXML Outreach and Activity
+  Committee (`docs/format-rationale.md`).
 
 ## [0.1.0-beta.1] - 2026-12-17
 
